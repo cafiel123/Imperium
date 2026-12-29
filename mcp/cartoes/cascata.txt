@@ -1,0 +1,40 @@
+cascata: quando uma fonte muda de revisão (planilha, desenho), diz quais documentos derivados refazer e em que ordem, simula e confere arquivos.
+Entrada: ImperiumCascata (mapa: nome de um mapa da pasta dos mapas, ou o caminho de um .json); ImperiumCascataConteudo, ImperiumCuringa e ImperiumCascataRegex (apoio).
+
+1. Mapa válido e o que está desatualizado
+> | c | c := ImperiumCascata mapa: 'C:\x\exemplo.json'. {c valida. c resumo}
+= #('MAPA exemplo: 2 fontes, 4 derivados / ordem: relatorio -> resumo_pdf -> … / VÁLIDO' 'exemplo: planilha NOVA, desenho NOVA / regerar (4): relatorio [agente], resumo_pdf [agente], …')
+# arquivo: exemplo.json = C:\exemplo\exemplo.json
+# contem: 2 fontes, 4 derivados
+# contem: VÁLIDO
+2. E se a revisão da fonte fosse outra? (a variável vale só para a consulta)
+> ((ImperiumCascata mapa: 'C:\x\exemplo.json') var: 'REV' valor: '03') resumo
+= exemplo: planilha NOVA, desenho NOVA / regerar (4): …
+# arquivo: exemplo.json = C:\exemplo\exemplo.json
+# contem: exemplo: planilha
+3. Por que um derivado tem de ser refeito
+> | p | p := (ImperiumCascata mapa: 'C:\x\exemplo.json') calcula. {p. p ordem. p motivo: 'relatorio'}
+= {ImperiumCascataPlano exemplo: 4 a regerar de 4 . #('relatorio' 'resumo_pdf' …) . #('fonte planilha sem registro')}
+# arquivo: exemplo.json = C:\exemplo\exemplo.json
+# contem: ImperiumCascataPlano exemplo
+4. Simular um derivado, sem rodar nada
+> | c | c := (ImperiumCascata mapa: 'C:\x\exemplo.json') so: 'relatorio'. c simula. c resultados first at: 'resultado'
+= SIMULADO: rodaria 1 passo(s); depois 1 passo(s) à mão (passo de agente grava no acervo: só com --permitir-acervo, …)
+# arquivo: exemplo.json = C:\exemplo\exemplo.json
+# contem: SIMULADO: rodaria
+5. Conferir arquivo gerado: abre, nº de páginas, termo proibido
+> {ImperiumCascataConteudo abre: 'C:\x\relatorio.docx'. ImperiumCascataConteudo paginas: 'C:\x\relatorio.pdf'. ImperiumCascataConteudo termos: #('Setembro' 'Novembro') em: 'C:\x\relatorio.pdf'}
+= #(true 71 #('Novembro'))   (termos: devolve os que aparecem)
+# arquivo: relatorio.docx = C:\exemplo\relatorio.docx
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# contem: #(true
+6. Achar arquivo com curinga em qualquer parte do caminho e tirar a revisão do nome
+> | a | a := ImperiumCuringa caminhos: 'C:\x\*.xlsx'. a collect: [:x | {(x findBetweenSubStrs: '\') last. (ImperiumCascataRegex com: 'REV ?(\d+)') grupos: x}]
+= #(#('Projeto A REV 03.xlsx' #('03')) #('Projeto A REV 04.xlsx' #('04')))
+# arquivo: Projeto A REV 03.xlsx = C:\exemplo\Projeto A REV 03.xlsx
+# arquivo: Projeto A REV 04.xlsx = C:\exemplo\Projeto A REV 04.xlsx
+# contem: Projeto A REV 03.xlsx
+
+Cuidado: planilha de 20 MB em abre: leva mais de 5 s. registraBase e executa gravam o estado: só quando se quer gravar.
+Antigo: executar gerador longo ou agente pela linha de comando cascata.py (externa, opcional), que usa os mesmos mapas e o mesmo estado.
+Mais: nucleo\cascata\LEIA-ME.md

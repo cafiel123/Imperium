@@ -1,0 +1,15 @@
+# 1 biblioteca prancha (Imperium\engenharia\revit\lib\prancha.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+== tamanho real do desenho
+== folha que se dispõe sozinha
+ViewSheet UpPrancha(string k, string numero, string nome, string formato, params string[] vistas) — folha montada sozinha: acha o menor formato em que as vistas e as tabelas cabem (ou usa o pedido), dispõe pelo tamanho real de cada desenho e põe o título embaixo dele. formato null = automático. Se não couber no pedido, usa o seguinte que couber e avisa em nota. Repetir com as mesmas vistas não mexe em nada
+void AjustaColunas(ViewSchedule vs) — colunas da tabela com a largura do texto (letra de 3,5 mm do template), para nada quebrar em duas linhas
+void TrocaMargem(ViewSheet s, string familia) — troca a margem da folha (muda o formato), mantendo o que está nela
+string FormatoDe(ViewSheet s) — formato da margem da folha ("A2")
+void ApagaChaves(params string[] ks) — apaga os elementos com essas chaves exatas (Del apaga pelo prefixo)
+void PoeDesenho(ViewSheet s, View v, double xmm, double ymm) — põe a vista na folha pelo centro do DESENHO (e não do recorte), em mm, com o título logo embaixo, alinhado à esquerda dele
+== cota de corte no lugar livre
+void CotaCorteAuto(string k, ViewSection v) — pé-direito e cotas de nível no ponto do corte em que elas não caem sobre porta, janela ou parede: procura ao longo da linha, dentro dos ambientes
+== conferência da prancha
+List<string> ChoquesMedidos(View v, double folga = 0.2) — o que se encosta numa vista, com a medida da sobreposição (mm de papel) e o ponto do modelo (m)
+List<string> ConferePrancha(params string[] folhas) — CONFERÊNCIA DA PRANCHA: lista do que está errado em cada folha, uma linha por item ("ARQ-01 | PLANTA | …"); vazia = nada a acertar. folhas = números (nenhum = todas). Cobre: sobreposição de anotação, cota sem número ou que não cabe, porta, janela e ambiente sem etiqueta, marca repetida, vista ou tabela fora da margem ou por cima de outra, vista fora de folha, carimbo vazio, nível sem cota em corte e fachada, ambiente sem área e avisos do Revit
+List<object[]> AreasAmbientes() — áreas dos ambientes, em ordem de número: [nome, m², número]

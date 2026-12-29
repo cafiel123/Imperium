@@ -1,0 +1,25 @@
+helper: o Imperium Helper só orienta a sessão até o objeto de que ela precisa e diz o que cada objeto é.
+Entrada: ImperiumHelper (o guia: pedido em português -> objetos, o que são e como chegar); quemSou (todo objeto e toda classe diz o que é e para que serve).
+
+1. Que objeto serve para o que preciso?
+> ImperiumHelper preciso: 'ler uma planilha do excel' ate: 2
+= Para "ler uma planilha do excel": / 1. ImperiumPlanilha (planilha): Pasta de trabalho .xlsx/.xlsm, só leitura, direto do XML … / chegar: ImperiumPlanilha em: 'C:\x\a.xlsx' / 2. …
+# contem: 1. ImperiumPlanilha (planilha)
+# contem: chegar: ImperiumPlanilha em:
+2. O que é este objeto e como se usa
+> ImperiumPlanilha quemSou
+= ImperiumPlanilha (família planilha, subclasse de Object) / O que é e para que serve: … / Como chegar: … / Mensagens da classe: … / Mensagens do objeto: …
+# contem: O que é e para que serve:
+# contem: Como chegar:
+3. Os objetos de uma família, um por linha
+> ImperiumHelper familia: 'pdf'
+= pdf (15 objetos) · receitas: imperium_ajuda('pdf'): / ImperiumPdf - Um PDF pelo caminho completo. / ImperiumPdfAchado - …
+# contem: ImperiumPdf - Um PDF pelo caminho completo.
+4. O mapa da imagem
+> ImperiumHelper familias
+= … famílias, … objetos. … / planilha (18): ImperiumPlanilha - Pasta de trabalho .xlsx/.xlsm, só leitura, … / …
+# contem: planilha (
+
+Cuidado: o Helper só orienta, não roda o pedido; quem roda é a sessão, pela mensagem que ele indica. Pedido curto e concreto (programa, tipo de arquivo, assunto) acha melhor.
+Antigo: nada ficou de fora; a busca por palavra continua em imperium_ajuda('palavra') e as receitas em imperium_ajuda('<família>').
+Mais: nucleo\helper\LEIA-ME.md

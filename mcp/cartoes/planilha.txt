@@ -1,0 +1,37 @@
+planilha: lê .xlsx direto do arquivo, sem Excel: valor, fórmula, busca, comentários; compara revisões; grava .xlsx novo.
+Entrada: ImperiumPlanilha (o arquivo); ImperiumAba (uma aba lida); ImperiumRevisoes (antes e depois); ImperiumPlanilhaNova (gravar).
+
+1. Abrir e achar a aba
+> | p | p := ImperiumPlanilha em: 'C:\x\planilha_r03.xlsx'. {p. p nomeDaAba: 'resu'. p dimensaoDa: 'Resumo'. p tabelaDeAbas texto: 2}
+= {ImperiumPlanilha planilha_r03.xlsx: 3 abas . 'Resumo' . 'A1:F120' . '3 linhas x 6 colunas …'}
+# arquivo: planilha_r02.xlsx = C:\exemplo\planilha_r02.xlsx
+# arquivo: planilha_r03.xlsx = C:\exemplo\planilha_r03.xlsx
+# contem: ImperiumPlanilha planilha_r03.xlsx
+2. Células: valor, fórmula, faixa
+> | a | a := (ImperiumPlanilha em: 'C:\x\planilha_r03.xlsx') aba: 'Resumo'. {a detalhe: 'B2'. a valor: 'C9'. a valores: 'A1:B2'}
+= #('Resumo!B2 = 0,8815   fórmula =B1/C9   mescla B2:D2' 1250000.75 #(#('Projeto:' 'Projeto A') #('Revisão:' 'REV 03')))
+# arquivo: planilha_r03.xlsx = C:\exemplo\planilha_r03.xlsx
+# contem: Resumo!B2
+3. Linhas de um item pelo código
+> | a | a := (ImperiumPlanilha em: 'C:\x\planilha_r03.xlsx') aba: 'Resumo'. (a item: '1.2') collect: [:l | {l. a valorLinha: l coluna: 'B'. a valorLinha: l coluna: 'E'}]
+= #(#(12 'Alvenaria de vedação (m²)' 120.5))
+# arquivo: planilha_r03.xlsx = C:\exemplo\planilha_r03.xlsx
+# contem: #(#(
+4. Procurar texto (procura: sem aba: = todas as abas)
+> (ImperiumPlanilha em: 'C:\x\planilha_r03.xlsx') procura: 'alvenaria' aba: 'Resumo'
+= ImperiumLista de 2 itens: Resumo!B12: Alvenaria de vedação … | …
+# arquivo: planilha_r03.xlsx = C:\exemplo\planilha_r03.xlsx
+# contem: ImperiumLista de
+5. Comparar revisões
+> | r | r := ImperiumRevisoes de: 'C:\x\planilha_r02.xlsx' para: 'C:\x\planilha_r03.xlsx'. r abas: 'Resumo'; diferencas. {r. r edicoes primeiras: 2}
+= aba 'Resumo': incluídos 1; excluídos 0; edições 3; recalculados 12; … | Resumo!E12 [1.0] valor digitado: 118,0 → 120,5 …
+# arquivo: planilha_r02.xlsx = C:\exemplo\planilha_r02.xlsx
+# arquivo: planilha_r03.xlsx = C:\exemplo\planilha_r03.xlsx
+# contem: aba 'Resumo'
+6. Gravar planilha nova
+> | p | p := ImperiumPlanilhaNova new. (p aba: 'Resumo') cabecalho: #('Item' 'R$'); linha: {'1.1'. 1250000.75}; linha: {'soma'. ImperiumFormula de: '=SUM(B2:B2)'}; larguras: #(10 18); formato: '#,##0.00' colunas: #(2). p gravarEm: 'C:\x\saida\novo.xlsx'
+= 'C:\x\saida\novo.xlsx'
+# contem: novo.xlsx
+
+Antigo: editar planilha que existe (openpyxl ou Excel), .xls, planilha com senha, cor e borda de célula. PDF da aba (pdfDaAba:faixa:em:) abre o Excel.
+Mais: nucleo\planilha\LEIA-ME.md

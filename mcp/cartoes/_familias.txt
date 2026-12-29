@@ -1,0 +1,24 @@
+# Famílias do Imperium, uma por linha: nome da pasta | categorias das classes | pasta | apelidos para a busca | frase (até 45 caracteres)
+# A ordem é a do resumo (imperium_ajuda sem assunto). O cartão de cada uma é <nome>.txt nesta pasta; família sem cartão responde com a lista das classes.
+helper | Imperium-Helper | nucleo\helper | guia orientar objeto quemsou qual onde | guia: qual objeto usar e como chegar
+planilha | Imperium-Planilha, Imperium-Planilha-Estilos | nucleo\planilha | excel xlsx aba celula formula comentario | ler, comparar e gravar .xlsx sem Excel
+pdf | Imperium-Pdf | nucleo\pdf | texto imagem folha assinatura comprimir | texto, busca, imagem, comparar, montar PDF
+cad | Imperium-Cad | engenharia\cad | dwg dxf autocad civil prancha camadas desenho accore cota | DWG: ler, comparar, desenhar, plotar
+revit | Imperium-Revit | engenharia\revit | bim rvt parede porta modelo | projeto simples no Revit aberto
+documento | Imperium-Documento | nucleo\documento | word docx oficio | ler e alterar .docx sem abrir o Word
+correio | Imperium-Correio | nucleo\correio | email outlook anexo | montar e-mail; enviar é pelo script
+caixa | Imperium-Caixa | nucleo\caixa | numero data hash csv publicar | número pt-BR, hash, CSV, publicar arquivo
+cascata | Imperium-Cascata | nucleo\cascata | revisao derivados | propagar revisão aos derivados
+fila | Imperium-Fila | nucleo\fila | noturna lote estado | fila de trabalho com estado em disco
+ambiente | Imperium-Ambiente | nucleo\ambiente | memoria ram agendador processos | RAM, processos e Agendador
+manutencao | Imperium-Manutencao | nucleo\manutencao | disco espaco limpeza drive | disco, limpeza e off-line
+programas | Imperium-Programas | nucleo\programas | com excel word powerpoint project python | Office, Project e AutoCAD por COM
+sistema | Imperium-Sistema | nucleo\sistema | arquivo pasta bash powershell http json | arquivo, pasta, shell, HTTP e JSON
+ponte_banco | Imperium-PonteBanco | nucleo\ponte_banco | sql postgres consulta | PostgreSQL, só leitura (ImperiumPontePg)
+pontes | Imperium-PonteProcesso | nucleo\pontes | processo comando externo | programa externo sem janela, com limite
+navegador | Imperium-Navegador | nucleo\navegador | html pagina site edge | página e HTML sem janela (ImperiumHtml)
+otimiza | Imperium-Otimiza, Imperium-Otimiza-Bancada | nucleo\otimiza | atalho lote | atalhos e lote numa chamada (Imperium)
+linguagem | Imperium-Linguagem | nucleo\linguagem | roteiro frase tabela | roteiro de texto compilado (ImperiumRoteiro)
+natural | Imperium-Natural | nucleo\natural | portugues frase livre | texto livre em português (ImperiumNatural)
+servidor | Imperium-Servidor | servidor | eval token porta | recebe o código por HTTP (ImperiumServidor)
+mcp | Imperium-Mcp, Imperium-Mcp-Teste | mcp | ferramenta stdio | esta ajuda e o protocolo MCP

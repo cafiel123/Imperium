@@ -1,0 +1,27 @@
+# 3 biblioteca rapido (revit_bridge\lib\rapido.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+== coletores rápidos (filtro nativo, sem LINQ sobre tudo)
+List<Element> Cat(BuiltInCategory c, View v = null) — instâncias de uma categoria (na vista v, se informada). ~4× a 7× mais rápido que Busca("nome da categoria").
+List<Element> Cats(params BuiltInCategory[] cs) — instâncias de várias categorias de uma vez
+int Conta(BuiltInCategory c) — quantos elementos de uma categoria (não materializa a lista)
+List<Element> CatPar(BuiltInCategory c, BuiltInParameter p, string valor) — elementos de uma categoria cujo parâmetro built-in de texto é igual ao valor (filtro nativo de parâmetro)
+List<Element> NaCaixa(XYZ min, XYZ max, BuiltInCategory? c = null) — elementos de modelo dentro de uma caixa (cm) — pré-filtro rápido por caixa envolvente antes de qualquer teste de geometria
+== tempo
+double Tempo(string rotulo, Action a) — mede um trecho: Tempo("paredes", () => { … }) → imprime e devolve os ms
+void Tenta(string nome, Func<object> f)
+Dictionary<string, object> Testes()
+== lote
+void MoveLote(IEnumerable<Element> es, XYZ d) — move vários de uma vez (medido: 300 paredes em 0,85 s; uma a uma, 5,0 s)
+List<Element> CopiaLote(IEnumerable<Element> es, XYZ d) — copia vários de uma vez; devolve os novos
+int SetLote(IEnumerable<Element> es, string nome, object v) — grava o mesmo parâmetro em muitos elementos; devolve quantos mudaram (não toca em quem já tem o valor)
+int CopiaParaNiveis(IEnumerable<Element> es, Level origem, IEnumerable<Level> destinos) — copia os elementos de um nível para outros níveis (o "colar alinhado aos níveis selecionados")
+== saúde do modelo (o que deixa o arquivo lento)
+Dictionary<string, object> Saude(int topAvisos = 8) — diagnóstico do modelo: avisos por tipo, CAD importado, famílias in-place, vistas fora de folha, grupos, não usados etc.
+List<List<long>> AvisoElems(string rx, int max = 50) — elementos de um aviso (para ir corrigir): descrição (regex) → lista de ids por ocorrência
+int Purga(int passadas = 5) — purga tipos/famílias/materiais não usados (repete até não sobrar: um não usado segura outro). Precisa de transação. Devolve quantos saíram.
+== vistas abertas na tela (rodar SEM transação: exec q)
+List<string> Abertas() — nomes das vistas abertas em abas/janelas
+void Abre(View v) — abre (ou traz para a frente) a vista; o Revit troca quando o comando termina
+int FechaOutras() — fecha as outras abas e deixa só a ativa (cada vista aberta é regenerada a cada alteração)
+void Enquadra(XYZ min, XYZ max) — enquadra na vista ativa a caixa (cm) — para a Foto sair no trecho certo ou para mostrar algo ao usuário
+void Comando(string nome) — comando nativo do Revit pelo nome do PostableCommand (ex.: "TileViews" = lado a lado, "TabViews" = abas, "CloseInactiveViews", "PurgeUnused", "ReviewWarnings", "SelectionBox"). Roda quando o exec termina; só um por vez.
+void Seleciona(IEnumerable<Element> es) — seleciona elementos na tela do usuário (para ele ver do que estou falando)

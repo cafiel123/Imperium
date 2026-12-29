@@ -1,0 +1,27 @@
+# 3 biblioteca base (revit_bridge\lib\base.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+== controle da biblioteca / índice de chaves
+void Idx()
+Element K(string k) — elemento pela chave (rápido: usa o índice do exec)
+T SK<T>(T e, string k) — grava a chave e atualiza o índice
+List<string> Ks(string prefixo = "") — chaves existentes com o prefixo
+List<string> Log() — o que os Up* fizeram neste exec ("criou x", "ajustou y", "manteve z")
+Dictionary<string, int> LogResumo() — resumo do log: {criou: n, ajustou: n, manteve: n, trocou: n, apagou: n}
+== busca
+Level Lv(string nome = null)
+T Tipo<T>(string rx) — tipo pelo nome (regex, sem diferenciar maiúsculas); para FamilySymbol casa "Família : Tipo"
+List<Element> Busca(string categoria = ".", string nome = ".", int max = 200) — elementos de modelo por categoria e nome (regex)
+Dictionary<string, int> Resumo() — contagem de elementos de modelo por categoria
+== parâmetros
+string Par(Element e, string nome)
+bool SetPar(Element e, string nome, object v) — string → como o usuário digitaria (unidade do projeto); int/ElementId direto; double = unidade INTERNA (pés)
+Dictionary<string, string> Info(Element e, int max = 80) — parâmetros preenchidos do elemento (nome → valor como aparece na tela)
+== upserts (criar na 1ª vez, depois só ajustar)
+bool Igual(XYZ a, XYZ b)
+Wall UpWall(string k, XYZ a, XYZ b, Level nv = null, string tipo = null, double alturaCm = 0)
+Floor UpFloor(string k, IList<XYZ> pts, Level nv = null, string tipo = null) — piso pelo contorno (pontos em sequência); só troca se o contorno mudou
+FamilyInstance UpInst(string k, string tipo, XYZ p, Level nv = null, bool estrutural = false) — instância de família por ponto (move se já existe; troca o tipo se mudou)
+int Del(string prefixo) — apaga os elementos cujas chaves começam com o prefixo; devolve quantos
+int Poda(string prefixo, IEnumerable<string> manter) — apaga o que tem o prefixo e NÃO está na lista (sobras de uma versão anterior do trecho)
+== ver o modelo
+string Foto(string vista = null, int px = 1400, string pasta = null) — PNG da vista (nome exato; null = vista ativa). Devolve o caminho REAL do arquivo. Rodar sem transação.
+List<string> Vistas(string tipo = ".") — nomes das vistas (não-template) por tipo

@@ -1,0 +1,22 @@
+{
+ "fonte": "nuvem_1300.csv",
+ "n_pontos": 1300,
+ "n_triangulos": 2580,
+ "area_2d": 24894.968621824468,
+ "perfil": {
+  "comprimento": 220.0,
+  "cota_min": 9.481402916311879,
+  "cota_max": 16.603478642889385,
+  "pontos_sem_cota": 22
+ },
+ "volume": {
+  "plano": 13.0,
+  "malha": 0.5,
+  "area_poligono": 3000.0,
+  "area_amostrada": 3000.0,
+  "area_sem_cota": 513.25,
+  "corte_m3": 876.8464188569845,
+  "aterro_m3": 1099.8152752866697,
+  "corte_empolado_m3": null
+ }
+}

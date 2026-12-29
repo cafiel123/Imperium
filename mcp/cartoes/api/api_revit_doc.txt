@@ -1,0 +1,38 @@
+# 3 biblioteca doc (revit_bridge\lib\doc.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+XYZ Mm(double x, double y) — ponto na FOLHA, em mm a partir do canto inferior esquerdo do carimbo
+== vistas
+View Vista(string nome) — vista (não-template) pelo nome exato; null se não existe
+View Modelo(string rx) — template de vista pelo nome (regex)
+ViewFamilyType VFT(ViewFamily f, string rx = ".") — tipo de vista (ViewFamilyType) pela família e pelo nome (regex)
+ViewPlan UpPlanta(string k, Level nv, string nome = null, int escala = 50, string tipo = "piso", string modelo = null) — planta de um nível. tipo: "piso" | "forro" | "estrutural". Cria na 1ª vez; depois só ajusta nome, escala e template.
+void FaixaVista(ViewPlan v, double corteCm = 120, double topoCm = 230, double fundoCm = 0, double profCm = 0) — faixa de vista da planta, em cm a partir do nível da própria planta (corte, topo, fundo, profundidade)
+void Recorte(View v, XYZ min, XYZ max, bool visivel = false) — recorte da vista (planta, corte, elevação) por dois cantos em cm, no plano da vista; liga o recorte
+ViewSection UpCorte(string k, XYZ a, XYZ b, double z0Cm, double z1Cm, double profCm = 300, string nome = null, int escala = 50, string modelo = null, string tipo = ".") — corte pela linha a→b (planta, cm): na vista, a fica à ESQUERDA e b à DIREITA; a vista olha para a esquerda de quem anda de a para b (medido no Revit 2025: a caixa com BasisX = d, BasisY = Z, BasisZ = d × Z gera vista que olha para d × Z e tem a direita da tela em −d; por isso a caixa é montada com d = a − b). z0/z1 = cotas inferior e superior (cm); prof = profundidade a partir da linha (cm).
+ViewSection UpElev(string k, XYZ p, double olhaParaGraus, string nome = null, int escala = 50, ViewPlan planta = null, string modelo = null, string tipo = ".") — elevação a partir do ponto p (cm), olhando PARA o azimute dado em graus no plano XY (0 = +X/leste, 90 = +Y/norte). planta = planta onde o marcador aparece (padrão: a primeira planta de piso). Mudou ponto ou direção → troca.
+ViewDrafting UpDesenho(string k, string nome = null, int escala = 20) — vista de desenho (2D, sem modelo) para detalhes, esquemas e notas
+== folhas
+ViewSheet UpFolha(string k, string numero, string nome, string carimbo = ".") — folha: cria com o carimbo (regex em "Família : Tipo"; null = sem carimbo) e mantém número e nome
+Element PoeVista(ViewSheet folha, View vista, double xmm, double ymm) — põe (ou move) a vista na folha, centro em mm. Tabela: o ponto é o canto SUPERIOR ESQUERDO. Devolve Viewport ou ScheduleSheetInstance.
+double[] TamanhoFolha(ViewSheet s) — tamanho útil da folha em mm (pela caixa do carimbo): [largura, altura]
+== tabelas
+List<string> CamposDisponiveis(ViewSchedule vs) — campos que a tabela aceita (nomes como aparecem na tela)
+ViewSchedule UpTabela(string k, BuiltInCategory? cat, string nome, IList<string> campos, IList<string> ordenar = null, bool itemizar = false, IList<string> totais = null, bool totalGeral = false) — tabela de quantidades. cat = categoria (InvalidElementId/null → multicategoria). campos = nomes na ordem das colunas. ordenar = campos de agrupamento/ordem; itemizar = false agrupa linhas iguais; totais = campos numéricos que somam.
+void FiltraTabela(ViewSchedule vs, string campo, string op, object valor) — filtro da tabela: campo, operação ("=", "!=", ">", "<", "contém", "começa") e valor (string, int ou double em unidade interna)
+List<List<string>> LeTabela(ViewSchedule vs, int max = 2000) — lê a tabela como o Revit a mostra: lista de linhas (a 1ª é o cabeçalho). É daqui que sai quantidade para planilha.
+== anotação
+TextNote UpTexto(string k, View v, XYZ p, string texto, string tipo = null, double larguraMm = 0, HorizontalTextAlignment alinh = HorizontalTextAlignment.Left) — texto na vista (ponto em cm no modelo; em folha use Mm). Cria/atualiza pelo conteúdo, posição e tipo. larguraMm > 0 quebra linha.
+DetailCurve LinhaDet(View v, XYZ a, XYZ b, string estilo = null) — linha de detalhe (só nesta vista). estilo = nome do estilo de linha (regex), ex.: "Fina|Thin", "Oculta|Hidden"
+FilledRegion Regiao(View v, IList<XYZ> pts, string tipo = ".") — região preenchida (hachura) pelo contorno; tipo = nome do tipo de região (regex)
+Dimension Cota(View v, IEnumerable<Reference> refs, XYZ a, XYZ b, string tipo = null) — cota entre referências (faces de parede, eixos, linhas de detalhe…). linha = onde a linha de cota passa.
+List<Reference> FacesParede(Wall w) — faces laterais da parede (externa e interna) como referências para cota
+Dimension CotaEixos(View v, IEnumerable<Grid> eixos, XYZ a, XYZ b, string tipo = null) — cota em cadeia entre eixos (grids) paralelos; a→b = linha de cota, cruzando os eixos
+Dimension CotaPts(View v, IList<XYZ> pts, double afastCm = 50, string tipo = null) — cota entre PONTOS quaisquer (cm), em cadeia: cria uma linha de detalhe invisível em cada ponto e cota entre elas. afastCm = distância da linha de cota aos pontos, à esquerda de pts[0]→pts[último]. As linhas-guia ficam (apagar = apagar a cota).
+IndependentTag Tag(View v, Element e, XYZ p = null, bool chamada = false) — identificador (tag) por categoria no elemento; p = posição do texto (null = no próprio elemento)
+SpotDimension CotaNivel(View v, Reference r, XYZ p, XYZ texto = null) — cota de nível (spot elevation) num ponto de uma face/aresta
+== filtros de vista e gráficos
+ParameterFilterElement UpFiltro(string nome, IList<BuiltInCategory> cats, object par, string op, object valor) — filtro de vista por parâmetro: cats = categorias; par = BuiltInParameter ou nome de parâmetro do projeto/compartilhado; op: "=", "!=", "contém", "começa", ">", "<". Cria ou atualiza a regra.
+void PintaFiltro(View v, ParameterFilterElement f, int r, int g, int b, bool solido = false, bool visivel = true, int espessura = 0, bool meioTom = false) — aplica o filtro na vista com cor (linha e, se solido, preenchimento de superfície e de corte); visivel = false esconde
+void MostraCat(View v, bool visivel, params BuiltInCategory[] cats) — esconde ou mostra categorias inteiras na vista
+View Duplica(View v, string modo = "detalhe", string nome = null) — duplica a vista: "só" (sem anotação), "detalhe" (com anotação) ou "dependente" (mesma vista, outro recorte)
+== exportação em lote
+List<string> ExportaPdf(IEnumerable<View> vistas, string pasta, string nome = null, bool combinado = false) — PDF das folhas/vistas. Sem transação (exec -q). nome só vale em arquivo combinado (medido: sem combinar, o Revit usa a regra de nomes dele, "Sheet-<nome da folha>.pdf"); por isso uma vista só + nome = combinado. Devolve os arquivos gerados. Medido: uma folha A0 simples = ~6 s.

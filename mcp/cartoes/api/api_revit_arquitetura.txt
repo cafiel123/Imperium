@@ -1,0 +1,53 @@
+# 1 biblioteca arquitetura (Imperium\engenharia\revit\lib\arquitetura.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+void Nota(string s) — recado que volta na resposta (Fecho): o que não saiu como pedido, sem derrubar a transação
+void Faz(string rotulo, Action a) — roda uma linha do roteiro; o erro volta com o rótulo dela na frente
+object Fecho() — fecho do roteiro: resumo do log, notas e o que foi ajustado, trocado ou apagado
+XYZ PN(double xcm, double ycm, Level nv) — ponto em cm na elevação do nível
+== projeto
+void Unidades(string u = "m") — unidades de comprimento do projeto: "m" (2 casas) ou "cm" ou "mm"; vírgula decimal
+void Campos(Element e, params string[] pares) — dados do projeto e de qualquer elemento: nome do parâmetro na tela, ou nome do BuiltInParameter; o que não existe vira nota
+Level UpPavimento(string k, string nome, double cotaCm) — nível com chave: usa o da chave, o de mesmo nome, ou adota um do template (mesma cota primeiro) em vez de duplicar
+int ApagaNiveisSobrando() — apaga os níveis do template que ninguém adotou (e as vistas deles); devolve quantos
+== tipos com espessura e com medida
+WallType TipoParede(double espCm, string rx = "Gen[ée]ric") — parede básica com a espessura pedida: a do modelo ou uma cópia da genérica
+FloorType TipoPiso(double espCm, string rx = "Gen[ée]ric") — piso (ou laje) com a espessura pedida
+FamilySymbol TipoMedida(BuiltInCategory c, double largCm, double altCm, string rx = ".", string nome = null) — tipo de porta ou janela com largura × altura: o que já existe, ou cópia do primeiro da família (regex em "Família : Tipo") com as medidas trocadas
+List<string> Tipos(string rx = ".", int max = 60) — tipos carregados: "Categoria | Família : Tipo | L x A cm" (regex na linha toda)
+string CarregaFamilia(string rfa) — carrega um .rfa (nada faz se a família já está no modelo); devolve o nome da família
+== paredes, pisos, aberturas, ambientes
+Wall UpParede(string k, double ax, double ay, double bx, double by, double espCm, Level nv, Level topo, double alturaCm = 0, string tipo = null, double topoCm = 0) — parede pelo eixo a→b (cm), do nível nv até o nível topo (ou com altura fixa). tipo = regex; null = genérica com a espessura
+Floor UpPisoEsp(string k, double[] xy, double espCm, Level nv, double deslocCm = 0, bool estrutural = false, string tipo = null) — piso ou laje pelo contorno, com a espessura; desloc = topo acima (+) ou abaixo (−) do nível
+FamilyInstance UpAbertura(string k, BuiltInCategory c, string parede, double x, double y, double largCm, double altCm, double peitorilCm = 0, string marca = null, string tipo = ".", string nomeTipo = null, double[] abre = null, double[] dobradica = null, string marcaTipo = null) — porta ou janela no ponto da parede mais próximo de p. abre = ponto do lado para onde a folha gira; dobradica = ponto do lado das dobradiças
+int UneParedes(string laje, string prefixo) — une a laje (ou piso) às paredes com o prefixo: a laje corta a parede e a face de cima fica limpa
+Room UpAmbiente(string k, double x, double y, string nome, Level nv, string numero = null) — ambiente no ponto, com nome e número
+== vistas
+View3D Up3D(string k, string nome, int escala = 50, double azimute = 300, double elevacao = 30, bool sombreada = true) — vista 3D isométrica (azimute de onde o observador olha, 0 = leste, 90 = norte; elevação em graus acima do horizonte)
+ViewSection UpCorteA(string k, double ax, double ay, double bx, double by, string nome, int escala = 50, double profCm = 300, double margemMm = 12, double sobraMm = 34) — corte pela linha a→b (cm; a fica à esquerda), alongada para fora do modelo (sobraMm de papel), com a altura do modelo mais a margem em mm de papel
+ViewSection UpFachada(string k, string lado, string nome, int escala = 50, double margemMm = 12) — fachada vista de fora: lado "sul", "norte", "leste" ou "oeste", já recortada no modelo
+void Solta(View v, int escala) — solta a vista do modelo de vista que o template aplica sozinho (ele trava a escala em 1:100) e põe a escala pedida
+ViewPlan UpPlantaA(string k, Level nv, string nome, int escala = 50, double corteCm = 120, double margemMm = 40) — planta para prancha: escala livre, corte na altura dada, recortada no modelo, sem as marcas de fachada
+void Ajusta(View v, double margemMm = 12) — recorta a vista (planta, corte, elevação) no tamanho do modelo mais a margem, em mm de papel; numa elevação ou corte, alcança o fundo do modelo
+== etiquetas
+int EtiquetaAmbientes(ViewPlan v) — etiqueta de ambiente com nome e área em todos os ambientes do nível da planta
+int EtiquetaAberturas(ViewPlan v, double mm = 5, bool porTipo = false) — etiqueta com a marca em cada porta e janela do nível da planta, fora da parede (do lado contrário ao giro), a mm de papel dela; no fecho, sai de cima do que encostar. porTipo = mostra a marca do TIPO (peça sem marca própria também cai nela)
+string TipoTexto(double mm, bool negrito = false) — nome (regex exato) do tipo de texto com a altura em mm; cria a partir do padrão
+== cotas
+string TipoCota(double mm = 2) — tipo de cota linear nas unidades do projeto, texto em mm; cria a partir do padrão
+Dimension UpCota(string k, View v, IList<Reference> refs, XYZ a, XYZ b, string tipo = null) — cota com chave: mantém se as referências e a linha são as mesmas; senão troca só ela
+int CotasExternas(ViewPlan v, string lado, string linhas = "vaos,paredes,total", double mm1 = 15, double passo = 7) — cotas por fora da planta, de dentro para fora: vãos, paredes e total. lado: "sul", "norte", "leste", "oeste"; distâncias em mm de papel
+Dimension CotaLivre(string k, ViewPlan v, double x, double y, string dir) — cota livre entre as duas faces de parede que cercam o ponto; dir "x" ou "y"; a linha passa pelo ponto
+int CotasInternas(ViewPlan v, double fx = 0.1, double fy = 0.88) — largura e comprimento livres de cada ambiente do nível; fx e fy = posição da linha dentro do ambiente (0 a 1): fy para a cota em x, fx para a cota em y
+void CotaCorte(string k, ViewSection v, double x, double y, bool niveis = true) — num corte, no ponto (x, y): cota de pé-direito (topo do piso até o fundo da laje) e cota de nível nas duas faces. niveis = false tira as de nível
+== folha
+string UpMargem(string formato) — família de margem com o formato (A1 a A4), feita do modelo de família do Revit; margem esquerda 20 mm, demais 10 mm; quadro do carimbo 180 × 50 mm
+ViewSheet UpFolhaF(string k, string numero, string nome, string formato = "A2", string margem = null) — folha no formato pedido: usa a margem do modelo com esse formato no nome; sem ela, faz a própria (UpMargem). margem = regex de "Família : Tipo"
+void Poe(ViewSheet s, View v, double xmm, double ymm) — põe a vista na folha: centro em mm a partir do canto inferior esquerdo do papel (tabela: canto superior esquerdo)
+void Carimbo(string k, ViewSheet s, string obra, string titulo, string folha, string rev, string escala, string data, string autor, string formato) — carimbo no quadro da UpMargem: obra (linha de cima), título, e as seis células; textos com chave
+void UpRevisao(ViewSheet s, string descricao, string data) — revisão do projeto posta na folha (descrição e data)
+List<string> ConfereFolha(ViewSheet s) — o que está na folha: retângulo de cada vista e tabela em mm (canto inferior esquerdo = 0,0), com SOBREPOE e FORA quando houver
+== tabelas e quantidades
+void FormataCampo(ViewSchedule vs, string campo, string unidade, int casas = 2) — formato do campo da tabela: unidade "m", "cm", "mm" ou "m2" e nº de casas
+ViewSchedule UpTabelaF(string k, BuiltInCategory c, string nome, string[] campos, string[] ordem = null, bool itemizar = false, string[] totais = null, bool totalGeral = false) — tabela com os campos que existirem, na ordem dada; "A|B" = o primeiro nome disponível; o que faltar vira nota
+ViewSchedule TabelaAmbientes(string k, string nome = "AMBIENTES") — tabela de ambientes: nome e área
+ViewSchedule TabelaEsquadrias(string k, BuiltInCategory c, string nome, bool porMarca = true) — tabela de portas ou de janelas: marca, tipo, largura, altura e quantidade
+List<object[]> Quantidades() — quantidades do modelo: linhas [grupo, item, quantidade, unidade]

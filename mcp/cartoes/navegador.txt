@@ -1,0 +1,34 @@
+navegador: lê e escreve HTML sem navegador (ImperiumHtml); abre no Edge sem janela só o que depende de JavaScript.
+Entrada: ImperiumHtml (get:, arquivo:, ler:); ImperiumNavegador (abrir:); os dois devolvem ImperiumPagina.
+
+1. Título, texto e links (troque ler: por get: 'http://…' ou arquivo: 'C:\…')
+> | p | p := ImperiumHtml ler: '<title>Editais</title><p>Prazo: 30 dias</p><a href="/a/edital.pdf">Edital</a> <a href="/b.htm">Voltar</a>'. {p titulo. p contendo: 'Prazo'. (p links: 'pdf') coluna: 'url'}
+= {'Editais' . ImperiumLista de 1 item: Prazo: 30 dias . #('/a/edital.pdf')}
+# contem: {'Editais'
+# contem: #('/a/edital.pdf')
+2. Tabela da página, por coluna
+> | p | p := ImperiumHtml ler: '<table><tr><th>Item</th><th>Valor</th></tr><tr><td>1.1.1</td><td>1.250,00</td></tr><tr><td>1.1.2</td><td>380,50</td></tr></table>'. {(p tabela: 1) coluna: 'Valor'. (p tabela: 1) texto: 5}
+= #(#('1.250,00' '380,50') '2 linhas x 2 colunas …')
+# contem: #('1.250,00' '380,50')
+3. Campos de formulário (senha sai sempre ***)
+> (ImperiumHtml ler: '<form action="/busca"><input name="q" value="muro"><input type="password" name="s" value="abc"></form>') formularios first campos texto: 5
+= nome tipo valor / q text muro / s password ***
+# contem: ***
+# contem: 2 linhas x 3 colunas
+4. Gravar uma página com tabela tirada do banco e reler
+> | t | t := ImperiumPontePg default query: 'select oid, typname from pg_catalog.pg_type where oid in (23, 25) order by 1'. ImperiumHtml gravar: (ImperiumHtml pagina: 'Tipos' corpo: {ImperiumHtml tabela: t}) em: 'C:\x\saida\r.html'. ((ImperiumHtml arquivo: 'C:\x\saida\r.html') tabela: 1) texto: 5
+= '2 linhas x 2 colunas / oid typname / 23 int4 / 25 text'
+# contem: int4
+# contem: text
+5. Página montada por JavaScript (depois: tabela: 1, texto: 500, links: 'pdf', como acima)
+> ImperiumNavegador abrir: 'file:///C:/x/pagina.html'
+= ImperiumPagina 'Teste K' (edge): 475 B, 0 links, 2 tabelas, 735 ms   (o ImperiumHtml via 1 tabela; a 2ª é do JavaScript)
+# programa: navegador
+6. Imagem e PDF da página
+> ImperiumNavegador foto: 'C:\x\r.html' em: 'C:\x\saida\r.png'. ImperiumNavegador pdf: 'C:\x\r.html' em: 'C:\x\saida\r.pdf'
+= ImperiumArquivo r.pdf (72,9 KB, …)   (e o r.png; arquivo que já existe não é trocado)
+# programa: navegador
+
+Cuidado: comece pelo ImperiumHtml (1 ms); só vá ao Edge se contendo: ou tabelas vier vazio. Um Edge por vez. JavaScript lento: (ImperiumNavegador new limite: 60; espera: 5000; yourself) abrir: url. Conteúdo de iframe não entra.
+Antigo: página com login, clicar e preencher ficam de fora (use uma ferramenta de navegador própria, como o Playwright).
+Mais: nucleo\navegador\LEIA-ME.md

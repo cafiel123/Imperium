@@ -1,0 +1,238 @@
+# Tarefas da bancada (25/12/2026). Lidas pelo bancada.st.
+# Bloco: "== ID | família da linha de base | descrição", depois linhas "chave: valor".
+#   ant <ferramenta>: comando da forma anterior (uma linha por chamada; ferramenta = bash, powershell, read, grep, glob, write)
+#     read: "ant read: <comando que imprime as linhas> || <arquivo> || <de> || <até>"   grep: "... || <padrão> || <pasta> || <glob>"
+#     glob: "... || <padrão> || <pasta>"   write: "... || <arquivo> || <conteúdo>"  (o comando roda; o pedido conta a entrada da ferramenta)
+#   imperium: código do Imperium com o pacote de otimização (Imperium ...); bas: o mesmo só com os objetos Imperium* (antes da otimização)
+#   chave: extrator (o mesmo para os dois lados) ou "anterior / imperium"; antes: código de preparo (fora da medida)
+#   opcoes: diga (rota /diga) · semSh (sem a via imperium.sh) · rep=N
+# Marcadores: {P} pacotes do Cuis, {BIG} e {MED} arquivos grandes e médios de lá, {F} pasta de teste, {SMALL} {J} {C} {R} arquivos e pasta de teste,
+#   {U} servidor HTTP de teste, {PG} pg.py e {CX} cx.py (scripts Python de linha de comando da pasta IMPERIUM_SCRIPTS, a forma anterior medida); o sufixo b dá o caminho do Git Bash ({Pb}); {N} = número único.
+
+== T01 | listar e achar arquivos | conta os .st com subpastas
+ant bash: find "{Pb}" -name '*.st' | wc -l
+imperium: Imperium conta: '{P}' filtro: '*.st'
+bas: ((ImperiumPasta em: '{P}') todosOsArquivos: '*.st') size
+chave: numero
+
+== T02 | listar e achar arquivos | lista os .st (Glob)
+ant glob: find "{Pb}" -name '*.st' || **/*.st || {P}
+imperium: Imperium lista: '{P}' filtro: '*.st'
+bas: ((ImperiumPasta em: '{P}') todosOsArquivos: '*.st') nomes texto
+chave: palavras.st
+
+== T03 | listar e achar arquivos | os 5 maiores arquivos
+ant powershell: Get-ChildItem -LiteralPath '{P}' -Recurse -File | Sort-Object Length -Descending | Select-Object -First 5 FullName,Length | Format-Table -AutoSize | Out-String -Width 220
+imperium: Imperium maiores: 5 em: '{P}'
+bas: ((ImperiumPasta em: '{P}') todosOsArquivos: '*') maiores: 5
+chave: palavras.st
+
+== T04 | listar e achar arquivos | os 3 mais recentes
+ant powershell: Get-ChildItem -LiteralPath '{R}' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 3 Name,LastWriteTime | Format-Table -AutoSize | Out-String -Width 200
+imperium: Imperium recentes: 3 em: '{R}'
+bas: ((ImperiumPasta em: '{R}') arquivos recentes: 3) nomes
+chave: palavras.txt
+
+== T05 | listar e achar arquivos | resumo da árvore (arquivos por extensão)
+ant powershell: Get-ChildItem -LiteralPath '{P}' -Recurse -File | Group-Object Extension | Select-Object Name,Count,@{n='MB';e={[math]::Round(($_.Group | Measure-Object Length -Sum).Sum/1MB,1)}} | Format-Table -AutoSize | Out-String
+imperium: (ImperiumPasta em: '{P}') resumoArvore
+bas: (ImperiumPasta em: '{P}') resumoArvore
+chave: numero
+
+== T06 | Python: arquivos | lista pelo cx.py (script da forma anterior)
+ant bash: python -I -X utf8 "{CX}" lista "{P}" --rec --filtro "*.st"
+imperium: Imperium lista: '{P}' filtro: '*.st'
+bas: ((ImperiumPasta em: '{P}') todosOsArquivos: '*.st') nomes texto
+chave: palavras.st
+
+== T07 | achar texto | linhas com um texto em todos os .st (Grep, conteúdo)
+ant grep: grep -rn --include='*.st' 'requires' "{Pb}" || requires || {P} || *.st
+imperium: Imperium grep: 'requires' em: '{P}' arquivos: '*.st' linhas: true
+bas: (ImperiumPasta em: '{P}') procurar: 'requires' em: '*.st'
+chave: contagem / numero
+
+== T08 | achar texto | arquivos que contêm um texto (Grep, só arquivos)
+ant bash: grep -rl --include='*.st' 'requires' "{Pb}"
+imperium: Imperium grep: 'requires' em: '{P}' arquivos: '*.st'
+bas: (((ImperiumPasta em: '{P}') procurar: 'requires' em: '*.st') collect: [:l | l copyUpTo: $:]) asSet asArray
+chave: palavras.st
+
+== T09 | achar texto | números das linhas com um texto num arquivo
+ant grep: grep -n 'readString' "{MEDb}" || readString || {MED} || -
+imperium: Imperium grep: 'readString' em: '{P}\Features' arquivos: 'JSON.pck.st'
+bas: ((ImperiumArquivo em: '{MED}') procurar: 'readString') collect: [:l | l copyUpTo: $:]
+chave: numerosAntesDoDoisPontos / numerosAposDoisPontos
+
+== T10 | achar texto | conta as linhas com um texto num arquivo grande
+ant bash: grep -c 'Character' "{BIGb}"
+imperium: ((ImperiumArquivo em: '{BIG}') procurar: 'Character' caixa: true maximo: 100000) size
+bas: ((ImperiumArquivo em: '{BIG}') procurar: 'Character' caixa: true maximo: 100000) size
+chave: numero
+
+== T11 | ler trecho | lê as linhas 100 a 130 (Read com offset)
+ant read: sed -n '100,130p' "{BIGb}" || {BIG} || 100 || 130
+imperium: Imperium ler: '{BIG}' de: 100 ate: 130
+bas: (ImperiumArquivo em: '{BIG}') linhasDe: 100 ate: 130
+chave: linhasRead / linhasNum
+opcoes: basicoChave=linhas
+
+== T12 | ler trecho | as 20 primeiras linhas
+ant bash: head -20 "{MEDb}"
+imperium: Imperium cru: ((ImperiumArquivo em: '{MED}') primeiras: 20)
+bas: (ImperiumArquivo em: '{MED}') primeiras: 20
+chave: linhas
+
+== T13 | ler trecho | as 10 últimas linhas
+ant bash: tail -10 "{MEDb}"
+imperium: Imperium cru: ((ImperiumArquivo em: '{MED}') ultimas: 10)
+bas: (ImperiumArquivo em: '{MED}') ultimas: 10
+chave: linhas
+
+== T14 | ler trecho | conta as linhas de um arquivo grande
+ant bash: wc -l < "{BIGb}"
+imperium: (ImperiumArquivo em: '{BIG}') contaLinhas
+bas: (ImperiumArquivo em: '{BIG}') contaLinhas
+chave: numero
+
+== T15 | ler trecho | lê um arquivo pequeno inteiro (Read)
+ant read: cat "{SMALLb}" || {SMALL} || 1 || 120
+imperium: Imperium cru: (ImperiumArquivo em: '{SMALL}') texto
+bas: (ImperiumArquivo em: '{SMALL}') texto
+chave: linhasRead / linhas
+opcoes: max=0
+
+== T16 | gravar e editar | grava um arquivo novo de 3 linhas
+ant write: printf 'linha 1\nlinha 2\nlinha ção\n' > "{Fb}/g_{N}.txt" && wc -c < "{Fb}/g_{N}.txt" || {F}\g.txt || linha 1\nlinha 2\nlinha ção\n
+imperium: Imperium grava: '{F}\h_{N}.txt' texto: 'linha 1
+linha 2
+linha ção
+'
+bas: | a | a := ImperiumArquivo em: '{F}\k_{N}.txt'. a gravar: 'linha 1
+linha 2
+linha ção
+'. a tamanho
+chave: ultimoNumero
+
+== T17 | gravar e editar | troca um texto dentro de um arquivo (Edit)
+ant bash: printf 'linha 1\nlinha 2\n' > "{Fb}/e_{N}.txt" && sed -i 's/linha 2/linha dois/' "{Fb}/e_{N}.txt" && grep -c 'linha dois' "{Fb}/e_{N}.txt"
+imperium: | a | a := ImperiumArquivo em: '{F}\f_{N}.txt'. a gravar: 'linha 1
+linha 2
+'. a gravar: (a texto copyReplaceAll: 'linha 2' with: 'linha dois') substituindo: true. (a procurar: 'linha dois') size
+chave: numero
+
+== T18 | processo (outros comandos) | soma de 1 a 1000 (bash + awk)
+ant bash: seq 1 1000 | awk '{s+=$1} END {print s}'
+imperium: (1 to: 1000) inject: 0 into: [:a :b | a + b]
+chave: numero
+
+== T19 | processo (outros comandos) | data de hoje (PowerShell)
+ant powershell: Get-Date -Format yyyy-MM-dd
+imperium: Date today yyyymmdd
+chave: numeros
+
+== T20 | processo (outros comandos) | PowerShell de verdade: conta .wav de uma pasta
+ant powershell: (Get-ChildItem C:\Windows\Media -Filter *.wav).Count
+imperium: Imperium ps: '(Get-ChildItem C:\Windows\Media -Filter *.wav).Count'
+bas: (ImperiumPowerShell rodar: '(Get-ChildItem C:\Windows\Media -Filter *.wav).Count') saida
+chave: numero
+
+== T21 | processo (outros comandos) | bash de verdade: pipeline ls, sort, head
+ant bash: ls /c/Windows/Media | sort | head -3
+imperium: Imperium sh: 'ls /c/Windows/Media | sort | head -3'
+bas: (ImperiumBash rodar: 'ls /c/Windows/Media | sort | head -3') saida
+chave: linhas
+
+== T22 | Python: código na hora (outros) | conta na ilha Python (fatorial de 30)
+ant bash: python -I -c "import math; print(math.factorial(30))"
+imperium: 30 factorial
+chave: numero
+
+== T23 | Python: JSON | dois valores de um JSON (campo aninhado e tamanho)
+ant bash: python -I -X utf8 -c "import json; d=json.load(open(r'{J}', encoding='utf-8')); print(d['dados'][3]['nome'], len(d['dados']))"
+imperium: | j | j := ImperiumJson deArquivo: '{J}'. Imperium cru: (j em: 'dados.3.nome') , ' ' , (j em: 'dados') tamanho printString
+bas: | j | j := ImperiumJson deArquivo: '{J}'. {j em: 'dados.3.nome'. (j em: 'dados') tamanho}
+chave: tokens
+
+== T24 | Python: JSON | soma de um campo de todos os itens (PowerShell ConvertFrom-Json)
+ant powershell: ((Get-Content -LiteralPath '{J}' -Raw -Encoding UTF8 | ConvertFrom-Json).dados | Measure-Object -Property valor -Sum).Sum
+imperium: (((ImperiumJson deArquivo: '{J}') em: 'dados') valores: 'valor') inject: 0 into: [:a :b | a + b]
+chave: numero
+
+== T25 | SQL | catálogo: tabelas por esquema
+ant bash: python -I -X utf8 "{PG}" "select n.nspname, count(*) n from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r','v') and n.nspname not in ('pg_catalog','information_schema','pg_toast') group by 1 order by 1"
+imperium: Imperium sql: 'select n.nspname, count(*) n from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in (''r'',''v'') and n.nspname not in (''pg_catalog'',''information_schema'',''pg_toast'') group by 1 order by 1'
+bas: (ImperiumPontePg default query: 'select n.nspname, count(*) n from pg_class c join pg_namespace n on n.oid = c.relnamespace where c.relkind in (''r'',''v'') and n.nspname not in (''pg_catalog'',''information_schema'',''pg_toast'') group by 1 order by 1') texto: 50
+chave: numerosSemRodape
+
+== T26 | SQL | contagem de linhas de uma tabela
+ant bash: python -I -X utf8 "{PG}" "select count(*) from pg_catalog.pg_proc"
+imperium: Imperium valor: 'select count(*) from pg_catalog.pg_proc'
+bas: ImperiumPontePg default valor: 'select count(*) from pg_catalog.pg_proc'
+chave: numeroSemRodape
+
+== T27 | SQL | colunas de uma tabela
+ant bash: python -I -X utf8 "{PG}" "select column_name, data_type from information_schema.columns where table_schema = 'pg_catalog' and table_name = 'pg_type' order by ordinal_position"
+imperium: Imperium sql: 'select column_name, data_type from information_schema.columns where table_schema = ''pg_catalog'' and table_name = ''pg_type'' order by ordinal_position'
+bas: (ImperiumPontePg default query: 'select column_name, data_type from information_schema.columns where table_schema = ''pg_catalog'' and table_name = ''pg_type'' order by ordinal_position') texto: 50
+chave: primeiraPalavra
+
+== T28 | SQL | contagem por grupo pela linguagem de frases (ImperiumLinguagem)
+ant bash: python -I -X utf8 "{PG}" "select typlen, count(*) from pg_catalog.pg_type where oid < 30 group by 1 order by 1"
+imperium: ImperiumLinguagem rodar: 'do banco, tabela pg_catalog.pg_type, onde oid < 30, conte por typlen, ordenado por typlen'
+bas: (ImperiumPontePg default query: 'select typlen, count(*) from pg_catalog.pg_type where oid < 30 group by 1 order by 1') texto
+chave: pares
+
+== T29 | Python: código na hora (outros) | CSV: soma por grupo (PowerShell Import-Csv × linguagem de frases)
+ant powershell: Import-Csv -LiteralPath '{C}' | Group-Object grupo | Sort-Object Name | ForEach-Object { '{0} {1}' -f $_.Name, ($_.Group | Measure-Object valor -Sum).Sum }
+imperium: ImperiumLinguagem rodar: 'do arquivo "{C}", some valor por grupo, ordenado por grupo'
+chave: pares
+
+== T30 | HTTP | GET de texto num servidor local
+ant bash: curl -s {U}/texto
+imperium: Imperium get: '{U}/texto'
+bas: (ImperiumHttp get: '{U}/texto') texto
+chave: linhas
+
+== T31 | HTTP | GET de JSON e um campo de cada item
+ant bash: curl -s {U}/json | python -I -X utf8 -c "import json,sys; print(*[i['v'] for i in json.load(sys.stdin)['itens']])"
+imperium: Imperium cru: (((ImperiumHttp get: '{U}/json') json em: 'itens') valores: 'v')
+bas: ((ImperiumHttp get: '{U}/json') json em: 'itens') valores: 'v'
+chave: contem:um;dois 漢
+
+== T32 | roteiro composto | 3 passos (contar, achar o maior, ler o começo): 3 chamadas × 1
+ant bash: find "{Pb}" -name '*.st' | wc -l
+ant bash: find "{Pb}" -name '*.st' -printf '%s %f\n' | sort -n | tail -1
+ant bash: head -3 "{BIGb}"
+imperium: | l m | l := (ImperiumPasta em: '{P}') todosOsArquivos: '*.st'. m := (l maiores: 1) first. Imperium lote: {[l size]. [m nome]. [m primeiras: 3]}
+bas: | l m | l := (ImperiumPasta em: '{P}') todosOsArquivos: '*.st'. m := (l maiores: 1) first. {l size. m nome. m primeiras: 3}
+chave: contem:35;BaseImageTests.pck.st;Rename extentions tests
+
+== T33 | lote de chamadas | 5 consultas independentes: 5 chamadas × 1 lote
+ant bash: find "{Pb}" -name '*.st' | wc -l
+ant bash: python -I -X utf8 "{PG}" "select count(*) from pg_catalog.pg_proc"
+ant powershell: Get-Date -Format yyyy-MM-dd
+ant bash: ls /c/Windows/Media/*.wav | wc -l
+ant bash: python -I -X utf8 -c "import json; print(len(json.load(open(r'{J}', encoding='utf-8'))['dados']))"
+imperium: Imperium lote: {[Imperium conta: '{P}' filtro: '*.st']. [Imperium valor: 'select count(*) from pg_catalog.pg_proc']. [Date today yyyymmdd]. [((ImperiumPasta em: 'C:\Windows\Media') arquivos: '*.wav') size]. [((ImperiumJson deArquivo: '{J}') em: 'dados') tamanho]}
+bas: {((ImperiumPasta em: '{P}') todosOsArquivos: '*.st') size. ImperiumPontePg default valor: 'select count(*) from pg_catalog.pg_proc'. Date today yyyymmdd. ((ImperiumPasta em: 'C:\Windows\Media') arquivos: '*.wav') size. ((ImperiumJson deArquivo: '{J}') em: 'dados') tamanho}
+chave: numerosSemRodape / loteNumeros
+opcoes: basicoChave=numeros
+
+== T34 | fala natural | frase nova: 1ª vez pela IA de fora (claude -p)
+ant bash: ls /c/Windows/Media/*.wav | wc -l
+imperium: quantos arquivos .wav há na pasta "C:\Windows\Media"?
+antes: ImperiumNatural esquece: 'quantos arquivos .wav há na pasta "C:\Windows\Media"?'
+chave: numero
+opcoes: diga semSh rep=2
+
+== T35 | fala natural | a mesma frase, agora da memória
+ant bash: ls /c/Windows/Media/*.wav | wc -l
+imperium: quantos arquivos .wav há na pasta "C:\Windows\Media"?
+chave: numero
+opcoes: diga
+
+== T36 | fala natural | frase aprendida com outro caminho (parâmetro, sem IA)
+ant bash: ls /c/Windows/Media/dm/*.wav | wc -l
+imperium: quantos arquivos .wav há na pasta "C:\Windows\Media\dm"?
+chave: numero
+opcoes: diga

@@ -1,0 +1,79 @@
+# Tarefas de COM do agente B (25/12/2026), fase 2. Forma anterior = Python com win32com (DispatchEx, instância própria e invisível),
+# como as 216 chamadas "Python: programas" da linha de base. Imperium = ImperiumPrograma (COM por FFI, sem Python). Arquivo novo, nada se grava.
+# Rodar só com a fila de COM livre (com.lock): bancada.ps1 -Imagem final_B -ArquivoTarefas tarefas_com.txt -Sufixo _com
+
+== X01 | Python: programas (COM, CAD, Revit) | Excel: pasta nova, 100 valores numa chamada, soma por fórmula, fechar
+ant bash: python -I -X utf8 -c "import win32com.client as w
+xl=w.DispatchEx('Excel.Application'); xl.Visible=False; xl.DisplayAlerts=False
+try:
+    wb=xl.Workbooks.Add(); ws=wb.Worksheets(1)
+    ws.Range('A1:J10').Value=[[i*j for j in range(1,11)] for i in range(1,11)]
+    ws.Range('K1').Formula='=SUM(A1:J10)'
+    print(ws.Range('K1').Value)
+    wb.Close(False)
+finally:
+    xl.Quit()"
+imperium: | xl ws r | xl := ImperiumPrograma abrir: 'Excel.Application'. [xl DisplayAlerts: false. ws := xl Workbooks Add Worksheets: 1. (ws Range: 'A1:J10') Value: ((1 to: 10) collect: [:i | (1 to: 10) collect: [:j | i * j]]). (ws Range: 'K1') Formula: '=SUM(A1:J10)'. r := (ws Range: 'K1') Value] ensure: [xl fechar]. r
+chave: numero
+opcoes: rep=2 semSh
+
+== X02 | Python: programas (COM, CAD, Revit) | Word: documento novo, texto com acento, contar palavras, fechar
+ant bash: python -I -X utf8 -c "import win32com.client as w
+wd=w.DispatchEx('Word.Application'); wd.Visible=False
+try:
+    d=wd.Documents.Add(); d.Content.Text='Parágrafo de teste com ação. Segunda frase do Imperium.'
+    print(d.Content.Words.Count)
+    d.Close(False)
+finally:
+    wd.Quit()"
+imperium: | wd d r | wd := ImperiumPrograma abrir: 'Word.Application'. [d := wd Documents Add. d Content Text: 'Parágrafo de teste com ação. Segunda frase do Imperium.'. r := d Content Words Count. d Close: false] ensure: [wd fechar]. r
+chave: numero
+opcoes: rep=2 semSh
+
+== X03 | Python: programas (COM, CAD, Revit) | PowerPoint: apresentação nova sem janela, 1 slide com título, contar, fechar
+ant bash: python -I -X utf8 -c "import win32com.client as w
+pp=w.DispatchEx('PowerPoint.Application')
+try:
+    p=pp.Presentations.Add(WithWindow=False); s=p.Slides.Add(1,1)
+    s.Shapes(1).TextFrame.TextRange.Text='Título com ação'
+    print(p.Slides.Count, s.Shapes.Count)
+    p.Close()
+finally:
+    pp.Quit()"
+imperium: | pp pres sl r | pp := ImperiumPrograma abrir: 'PowerPoint.Application'. [pres := pp Presentations chamar: 'Add' com: #() nomeados: (Dictionary new at: 'WithWindow' put: 0; yourself). sl := pres Slides Add: 1 with: 1. (sl Shapes item: 1) TextFrame TextRange Text: 'Título com ação'. r := {pres Slides Count. sl Shapes Count}. pres Close] ensure: [pp fechar]. r
+antes: (Delay forSeconds: 8) wait
+chave: numeros
+opcoes: rep=2 semSh
+
+== X04 | Python: programas (COM, CAD, Revit) | Project: projeto novo, 3 tarefas com duração, calcular, contar, fechar sem salvar
+ant bash: python -I -X utf8 -c "import win32com.client as w
+pj=w.DispatchEx('MSProject.Application'); pj.Visible=False
+try:
+    pj.FileNew(); p=pj.ActiveProject
+    for i in range(1,4):
+        t=p.Tasks.Add('Tarefa %d ação' % i); t.Duration=480*i
+    pj.CalculateProject()
+    print(p.Tasks.Count)
+    pj.FileClose(0)
+finally:
+    pj.Quit()"
+imperium: | pj p r | pj := ImperiumPrograma abrir: 'MSProject.Application'. [pj FileNew. p := pj ActiveProject. 1 to: 3 do: [:i | (p Tasks Add: 'Tarefa ' , i printString , ' ação') Duration: 480 * i]. pj CalculateProject. r := p Tasks Count. pj chamar: 'FileClose' com: #(0)] ensure: [pj fechar]. r
+chave: numero
+opcoes: rep=2 semSh
+
+== X05 | Python: programas (COM, CAD, Revit) | AutoCAD: desenho novo, uma linha 300 × 400, contar e medir, fechar sem salvar
+ant bash: python -I -X utf8 -c "import win32com.client as w, pythoncom
+from win32com.client import VARIANT
+ac=w.DispatchEx('AutoCAD.Application')
+try:
+    d=ac.Documents.Add(); ms=d.ModelSpace
+    p=lambda *c: VARIANT(pythoncom.VT_ARRAY|pythoncom.VT_R8, c)
+    l=ms.AddLine(p(0.0,0.0,0.0), p(300.0,400.0,0.0))
+    print(ms.Count, l.Length)
+    d.Close(False)
+finally:
+    ac.Quit()"
+imperium: | ac d ms l r | ac := ImperiumPrograma abrir: 'AutoCAD.Application'. [d := ac Documents Add. ms := d ModelSpace. l := ms AddLine: (ImperiumCom duplos: #(0 0 0)) with: (ImperiumCom duplos: #(300 400 0)). r := {ms Count. l Length}. d Close: false] ensure: [ac fechar]. r
+antes: (Delay forSeconds: 15) wait
+chave: numeros
+opcoes: rep=1 semSh

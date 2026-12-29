@@ -1,0 +1,24 @@
+# 3 biblioteca modelo (revit_bridge\lib\modelo.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+== níveis e eixos
+Level UpNivel(string k, string nome, double cotaCm)
+Grid UpEixo(string k, string nome, XYZ a, XYZ b)
+== estrutura
+FamilySymbol TipoCat(BuiltInCategory c, string rx) — tipo de família DENTRO de uma categoria (regex em "Família : Tipo"). Tipo<FamilySymbol>(".") sozinho pega o primeiro símbolo de qualquer categoria (um identificador, por exemplo) e a criação falha com NullReference.
+FamilyInstance UpViga(string k, string tipo, XYZ a, XYZ b, Level nv = null, bool semUniao = false) — viga (quadro estrutural) de a até b; Z dos pontos = eixo de referência da viga (topo, na justificação padrão). Inclinada = Z diferente.
+FamilyInstance UpPilar(string k, string tipo, XYZ p, Level baseNv, Level topoNv, double baseCm = 0, double topoCm = 0, double giroGraus = 0) — pilar estrutural no ponto (planta, cm), do nível base ao nível topo, com deslocamentos em cm
+Floor UpLaje(string k, IList<XYZ> pts, Level nv = null, string tipo = null, double deslocCm = 0) — laje estrutural pelo contorno (igual ao UpFloor, marcando como estrutural)
+void Une(Element a, Element b, bool aCorta = true) — une a geometria de dois elementos (concreto com concreto); primeiro = quem corta o outro
+== instalações
+PipingSystemType SistemaTubo(string rx) — tipo de sistema de tubulação pelo nome (regex): "fria|Cold", "Sanit", "pluv|Storm"…
+Pipe UpTubo(string k, XYZ a, XYZ b, string sistema, string tipo = ".", double diamMm = 0, Level nv = null) — tubo de a até b (cm; Z diferente = tubo com declividade). diamMm = diâmetro nominal cadastrado no tipo.
+Conduit UpEletroduto(string k, XYZ a, XYZ b, string tipo = ".", double diamMm = 0, Level nv = null) — eletroduto de a até b (cm). O Revit recusa trecho menor que ~5 cm.
+List<Connector> Conectores(Element e) — conectores de um elemento MEP (tubo, eletroduto, conexão, aparelho)
+FamilyInstance Liga(Element a, Element b) — liga as pontas livres mais próximas de dois trechos com joelho/curva (o tipo precisa ter a conexão definida nas preferências de roteamento); alinhados e encostados = conexão direta. Devolve a conexão criada (ou null se ligou direto).
+List<object> PontasSoltas(IEnumerable<Element> es) — pontas soltas de uma lista de elementos MEP: (id, ponto em cm) de cada conector sem ligação
+Dictionary<string, double> CompPorDiametro(IEnumerable<Element> es) — comprimento total (m) por diâmetro, de tubos ou eletrodutos — conferência rápida contra a tabela do Revit
+== terreno
+Toposolid UpTopo(string k, IList<XYZ> pts, string tipo = ".", Level nv = null) — terreno (Toposolid, Revit 2024+) por pontos x, y, z em cm (levantamento). Mudou a nuvem de pontos → troca.
+== materiais e quantidades por elemento
+Material UpMaterial(string nome, int r = -1, int g = -1, int b = -1) — material pelo nome (regex); cria com cor se não existir
+Dictionary<string, double[]> QtdMateriais(IEnumerable<Element> es) — volume (m³) e área (m²) por material de um conjunto de elementos — é o que o levantamento de material mostra
+double Soma(IEnumerable<Element> es, BuiltInParameter p) — soma de um parâmetro numérico em unidade de tela: "Volume" → m³, "Área" → m², "Comprimento" → m

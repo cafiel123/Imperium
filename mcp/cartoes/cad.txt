@@ -1,0 +1,42 @@
+cad: DWG, DXF e PDF de prancha: ler, procurar, medir, comparar, desenhar e plotar, quase sempre sem abrir o AutoCAD.
+Entrada: ImperiumDwgInventario, ImperiumDwgTextos, ImperiumDwgQuantifica, ImperiumDwgCompara, ImperiumDwgImagem (só leem); ImperiumDesenho (do zero); ImperiumAccPlota (PDF); ImperiumAccore (altera em cópia nova).
+
+1. Raio-X do desenho e imagem para olhar
+> {ImperiumDwgInventario de: 'C:\x\desenho.dwg'. (ImperiumDwgImagem de: 'C:\x\desenho.dwg') texto: 'cozinha' tamanho: '6,5'; gravaEm: 'C:\x\saida\cozinha.png'; yourself}
+= {ImperiumDwgInventario desenho.dwg (R2018, metros): model 599 ent, 4 layouts, 10 camadas … . OK C:\x\saida\cozinha.png (Model, 2397 x 1998 px …)}
+# arquivo: desenho.dwg = C:\exemplo\desenho.dwg
+# arquivo: desenho_r1.dwg = C:\exemplo\desenho_r1.dwg
+# contem: model 599 ent, 4 layouts
+# contem: cozinha.png
+2. Procurar texto em vários desenhos
+> (ImperiumDwgTextos em: 'C:\x\*.dwg' busca: 'garagem|varanda') resumo
+# arquivo: desenho.dwg = C:\exemplo\desenho.dwg
+# arquivo: desenho_r1.dwg = C:\exemplo\desenho_r1.dwg
+= desenho.dwg  ARQ-01  0.20mm  TEXT  (431.00, 168.85)  Concreto (pilar da varanda) … 8 itens em 2 arquivo(s)
+# contem: 8 itens em 2 arquivo(s)
+3. Comprimento e área por camada, com handle, em planilha
+> | q | q := ImperiumDwgQuantifica de: 'C:\x\desenho.dwg'. {q. q grupos texto: 3. q planilhaEm: 'C:\x\saida\q.xlsx'}
+= {… 363 entidades, 1170,035 m, 1414,991 m² (1204,942 sem os 38 contornos repetidos) . 'camada n_entidades comprimento_m area_m2 …' . 'C:\x\saida\q.xlsx'}
+# arquivo: desenho.dwg = C:\exemplo\desenho.dwg
+# contem: 1170,035 m
+4. O que mudou entre revisões
+> | c | c := ImperiumDwgCompara antes: 'C:\x\desenho.dwg' depois: 'C:\x\desenho_r1.dwg'. {c. (c diferencas: 'mudou') texto: 3}
+= {ImperiumDwgCompara desenho x desenho_r1: igual 0 | mudou 25 | entrou 981 | saiu 980 …}
+# arquivo: desenho.dwg = C:\exemplo\desenho.dwg
+# arquivo: desenho_r1.dwg = C:\exemplo\desenho_r1.dwg
+# contem: entrou 981
+5. Desenhar do zero (completo: engenharia\cad\desenho\exemplo.st)
+> | d | d := ImperiumDesenho novo: 'm'. d camada: 'PAREDE' cor: 6 espessura: 0.6. d modelo na: 0@0 escala: 50 faz: [:m | m camada: 'PAREDE'; retangulo: #(0 0 5 4); cotasX: #(0 5) y: 0 linha: -0.6]. {d confere. d dxf: 'C:\x\saida\sala.dxf'}
+= {Tabela 0 x 5 . 'C:\x\saida\sala.dxf (0,01 s)'}   (tabela vazia = nada a corrigir)
+# contem: Tabela 0 x 5
+# contem: sala.dxf
+6. Plotar todas as folhas (accoreconsole, sem janela)
+> (ImperiumAccPlota em: 'C:\x\desenho.dwg') todas; saida: 'C:\x\pdf'; roda
+= ImperiumAccPlota 4/4 folhas (A2 deitado 594 x 420 mm), 2,6 s, original_intacto sim, em C:\x\pdf
+# programa: AutoCAD
+
+Civil 3D: engenharia\cad\c3d\civil3d.sh roteiro.st; terraplenagem: copiar c3d\exemplo_terraplenagem.st.
+# nota: não virou receita numerada porque o cartão já tem 6, o máximo do teste. Depende do Civil 3D.
+Módulos (engenharia\cad\<nome>\LEIA-ME.md): dxf, accore, pdf, geo, com, c3d, inventario, textos, compara, plota, desenho, imagem, quantifica.
+Antigo: Civil 3D em projeto inteiro, fora do Imperium. AutoCAD já aberto: só leitura.
+Mais: engenharia\cad\LEIA-ME.md

@@ -1,0 +1,34 @@
+pontes: roda programa externo sem janela, com limite de tempo, entrada, pasta e saída cortada; mata a árvore no fim.
+Entrada: ImperiumProcesso (o que rodar); a resposta é ImperiumSaida.
+
+1. Python, bash, PowerShell e cmd numa chamada
+> {ImperiumProcesso python: 'print(6*7)'. (ImperiumProcesso bash: 'printf "a\nb\n" | wc -l') saida. (ImperiumProcesso powershell: '(1..4 | Measure-Object -Sum).Sum') saida. (ImperiumProcesso cmd: 'echo oi') saida}
+= {python ok 0 em 0,05 s, 1 linha . '2 ' . '10 ' . 'oi '}
+# contem: python ok 0
+# contem: '10
+# contem: oi
+2. Programa com argumentos separados e pasta de trabalho
+> | r | r := (ImperiumProcesso programa: 'git' argumentos: #('log' '--oneline' '-2')) diretorio: 'G:\Meu Drive\Imperium'; limite: 20; executa. {r ok. r linhas size}
+= #(true 2)
+# contem: #(true 2)
+3. Texto pela entrada padrão e variável de ambiente
+> ((ImperiumProcesso preparaPython: 'import sys,os; print(sys.stdin.read().upper(), os.environ["PROJETO"])' args: #()) entrada: 'ação'; ambiente: (Dictionary new at: 'PROJETO' put: 'A'; yourself); executa) saida
+= 'AÇÃO A'
+# contem: AÇÃO A
+4. Script .py em arquivo, com argumentos
+> (ImperiumArquivo em: 'C:\x\saida\s.py') gravar: 'import sys; print(len(sys.argv)-1, sys.argv[1])' substituindo: true. (ImperiumProcesso python: 'C:\x\saida\s.py' args: #('com espaço' 'b')) saida
+= '2 com espaço'
+# contem: 2 com espaço
+5. Comando que pode demorar: corta no limite e diz
+> | r | r := (ImperiumProcesso preparaPython: 'import time; print("comecou", flush=True); time.sleep(30)' args: #()) limite: 2; executa. {r tempoEsgotado. r saida}
+= #(true 'comecou')
+# contem: #(true 'comecou
+6. Saída grande: só o fim, e o que deu erro
+> | r | r := ImperiumProcesso python: 'import sys; [print(i) for i in range(50000)]; sys.exit("falhou no fim")'. {r ok. r codigo. r totalDeBytes. r ultimas: 2. r erro}
+= #(false 1 338890 '49998 49999' 'falhou no fim')
+# contem: #(false 1 338890
+# contem: falhou no fim
+
+Cuidado: limite de 60 s se não disser; o que estoura é encerrado com os filhos. Guarda 1 MB de cada saída (maximoDeBytes: muda). Argumento com & | < > % ou aspas para .bat é recusado: use ImperiumProcesso cmd:. Aspas simples do Python, dentro do Smalltalk, se dobram.
+Antigo: programa com janela ou que pergunta algo no meio; comando de shell avulso, que o Bash já resolve. Excel, Word e AutoCAD: família programas.
+Mais: nucleo\pontes\LEIA-ME.md

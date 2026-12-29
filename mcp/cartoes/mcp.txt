@@ -1,0 +1,35 @@
+mcp: as duas ferramentas por onde a IA fala com o Imperium: imperium(codigo, max=2000) avalia; imperium_ajuda(assunto) ensina.
+Entrada: na ferramenta, imperium_ajuda('planilha'); dentro de um imperium, ImperiumAjuda texto: 'planilha' (mesma resposta). ImperiumMcp é o protocolo.
+Ordem: '' = famílias; cartão; classe; método. O LEIA-ME só se não bastar; o .st nunca.
+
+1. Cartão da família: receitas prontas (comece por aqui)
+> ImperiumAjuda texto: 'planilha'
+= planilha: lê .xlsx direto do arquivo, sem Excel … (receitas com resposta)
+# contem: planilha: 
+# contem: Entrada: 
+2. Mensagens que uma classe entende
+> ImperiumAjuda texto: 'ImperiumPasta'
+= ImperiumPasta (Imperium-Sistema, subclasse de Object); receitas: imperium_ajuda('sistema') … [contar] contar contar: resumoArvore …
+# contem: resumoArvore
+3. Fonte de um método, quando a resposta surpreende
+> ImperiumAjuda texto: 'ImperiumPasta>>contar:'
+= contar: padrao … ^(self todosOsArquivos: padrao) size
+# contem: todosOsArquivos: padrao
+4. Procurar pelo que se quer fazer
+> ImperiumAjuda texto: 'comparar revisões da planilha'
+= imperium_ajuda('planilha') = ler, comparar e gravar .xlsx sem Excel / ImperiumRevisoes - (ImperiumRevisoes de: 'C:\x\REV21.xlsx' para: 'C:\x\REV22.xlsx') …
+# contem: ImperiumRevisoes
+5. Classes de uma família
+> ImperiumAjuda texto: 'classes pdf'
+= Imperium-Pdf: 15 classes / ImperiumPdf - … / ImperiumPdfBusca - …
+# contem: Imperium-Pdf: 
+# contem: ImperiumPdfBusca
+6. O que o protocolo recebe e devolve
+> ImperiumMcp responda: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+= {"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"imperium", … },{"name":"imperium_ajuda", … }]}}
+# contem: "name":"imperium"
+# contem: "name":"imperium_ajuda"
+
+Cuidado: a resposta do imperium corta em 2.000 caracteres (max aumenta; 0 = sem corte). imperium_ajuda('estado') = no ar, pid e memória, só pela ferramenta. Cartão novo aparece depois da montagem da imagem.
+Antigo: ferramenta fora do ar: servidor\imperium.sh pelo Bash; sem ele, as ferramentas comuns do agente (shell, leitura de arquivo), sem parar o trabalho.
+Mais: mcp\LEIA-ME.md

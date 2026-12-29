@@ -1,0 +1,31 @@
+servidor: recebe Smalltalk por HTTP em 127.0.0.1:47300 e devolve resposta curta; sobe quando chamado, sai após 20 min parado.
+Entrada: ImperiumServidor (quem atende); de fora, mcp__imperium__imperium (padrão) ou servidor\imperium.sh / imperium.ps1.
+De fora: bash "$LOCALAPPDATA/Programs/Imperium/servidor/imperium.sh" "3 + 4"; reserva, "G:/Meu Drive/Imperium/servidor/imperium.sh". Antes do código: -max N (0 = sem corte), -t N (s), -bruto (sem aspas), -pilha, -f arquivo.st (código longo ou com acento), -diga 'frase', -ping.
+
+1. Juntar passos independentes numa chamada, com erro isolado
+> Imperium lote: {[(ImperiumPasta em: 'G:\Meu Drive\Imperium\servidor') contar: '*.ps1']. [Imperium valor: 'select count(*) from pg_catalog.pg_type where oid < 30']. [1/0]} max: 1500
+= 1) 3   2) 14   3) ERRO: ZeroDivide: ZeroDivide
+# contem: 2) 14
+# contem: 3) ERRO: ZeroDivide
+2. Guardar um resultado para a chamada seguinte (no fim: Smalltalk removeKey: #MeusTipos)
+> Smalltalk at: #MeusTipos put: (ImperiumPontePg default query: 'select oid, typname from pg_catalog.pg_type where oid < 30' limite: nil). (Smalltalk at: #MeusTipos) size
+= 14
+# contem: 14
+3. Resposta grande: mostrar só o que interessa
+> | t | t := (1 to: 5000) inject: '' into: [:a :i | a, i printString, ' ']. ImperiumCorte texto: t maximo: 60
+= '1 2 3 4 5 … (+23.833 caracteres) … 4997 4998 4999 5000 '
+# contem: (+23.833 caracteres)
+4. Erro tratado sem perder o resto
+> | r | r := [(ImperiumArquivo em: 'C:\x\nao existe.txt') texto] on: Error do: [:e | e return: 'faltou: ', e messageText]. {r. 'segue'}
+= #('faltou: ImperiumArquivo: não existe: C:\x\nao existe.txt' 'segue')
+# contem: faltou: ImperiumArquivo
+# contem: segue
+5. Que servidor respondeu e com que limites
+> {ImperiumServidor ativo. ImperiumServidor porta. ImperiumServidor limitePadrao. ImperiumServidor maximoPadrao}
+= #(true 47300 120 2000)   (no ar, porta, segundos por chamada, caracteres por resposta)
+# contem: #(true 
+# contem: 120 2000)
+
+Cuidado: declare as variáveis (| x |). Passou de 120 s: TEMPO ESGOTADO, e o servidor segue. Excel, AutoCAD e outro COM param o servidor para todos enquanto duram: trabalho longo vai em cópia da imagem, em outra porta. Nunca -salvar nem -sair na Imperium: é de todas as conversas.
+Antigo: não subiu, erro de rede ou ERRO: RAM em …: siga pelas ferramentas comuns do agente (shell, leitura de arquivo), sem parar o trabalho nem consertar o Imperium no meio; anote no relato.
+Mais: servidor\LEIA-ME.md

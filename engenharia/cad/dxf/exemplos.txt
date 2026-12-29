@@ -1,0 +1,260 @@
+# 1. Abrir e consultar
+d versao
+'AC1032'
+d versaoNome
+'R2018'
+d nome
+'casa_t1'
+d insunits
+6
+d unidade
+'metros'
+d cab: 'EXTMAX'
+#(89.64424065569983 23.34076390059272 -1.16415251e-8)
+d cab: '$LTSCALE'
+1.0
+d cab: 'NAOHA' senao: 0
+0
+d cabecalho size
+251
+d fatorUnidade
+#(1.0 '$INSUNITS 6 = metros')
+d fatorUnidade: 0.01
+#(0.01 'informado (0.01)')
+d entidades
+ImperiumDxfLista de 615 entidades: DIMENSION 175, LWPOLYLINE 124, LINE 123, TEXT 92, HATCH 52, CIRCLE 30, SOLID 8, ARC 7, ELLIPSE 4
+d model == d entidades
+true
+d porTipo first: 3
+{'DIMENSION' -> 175 . 'LWPOLYLINE' -> 124 . 'LINE' -> 123}
+d porCamada first: 3
+{'0.20mm' -> 396 . '0.10mm' -> 63 . 'HACHURA' -> 52}
+d tipo: 'LINE'
+ImperiumDxfLista de 123 entidades: LINE 123
+d naCamada: 'HACHURA'
+ImperiumDxfLista de 52 entidades: HATCH 52
+(d entidades camada: 'HACHURA') tipo: 'HATCH'
+ImperiumDxfLista de 52 entidades: HATCH 52
+d entidades tipos: #('LINE' 'ARC')
+ImperiumDxfLista de 130 entidades: LINE 123, ARC 7
+d entidades contaPor: [:e | e cor]
+{256 -> 563 . 23 -> 27 . 151 -> 11 . 13 -> 5 . 31 -> 4 . 9 -> 3 . 83 -> 2}
+d handle: 'D3'
+DIMENSION D3 [0.20mm] '4,20' (2,250; 3,053)
+d handle: 'FFFFFF'
+nil
+d caixa
+#(-2.295 -51.3 89.64424264068711 23.229406548431104)
+(d espacos: '*') collect: [:a | a key -> a value size]
+{'Model' -> 615 . 'ARQ-01' -> 183 . 'ARQ-02' -> 92 . 'ARQ-03' -> 63 . 'ARQ-04' -> 53}
+(d espacos: nil) size
+1
+(d espaco: 'ARQ-01') size
+183
+s entidades explodidas size
+216
+# 2. Tabelas, blocos, layouts
+d camadas size
+10
+d camada: '0.20mm'
+ImperiumDxfCamada 0.20mm (cor 2, Continuous)
+s camada: 'oculta'
+ImperiumDxfCamada OCULTA (cor 5, Continuous, desligada, congelada, travada, não plota)
+{(s camada: 'OCULTA') cor. (s camada: 'OCULTA') corVerdadeira. (s camada: 'OCULTA') ligada. (s camada: 'OCULTA') congelada. (s camada: 'OCULTA') travada. (s camada: 'OCULTA') plota. (s camada: 'OCULTA') espessura. (s camada: 'OCULTA') tipoDeLinha}
+#(5 nil false true true false -3 'Continuous')
+s blocos size
+15
+s todosOsBlocos size
+19
+s bloco: 'PEÇA'
+ImperiumDxfBloco PEÇA: 12 entidades
+{(s bloco: 'PEÇA') base. (s bloco: 'PEÇA') xref. (s bloco: 'PEÇA') anonimo. (s bloco: 'PEÇA') ehEspaco. (s bloco: 'PEÇA') entidades size}
+#(#(1.0 2.0 0.0) false false false 12)
+s xrefs
+{ImperiumDxfBloco TOPO: 0 entidades, xref base\topo.dwg}
+s xrefs first caminhoDoXref
+'base\topo.dwg'
+s imagens
+an OrderedCollection('fotos\mapa ção.png')
+d layouts collect: [:l | l nome]
+#('Model' 'ARQ-01' 'ARQ-02' 'ARQ-03' 'ARQ-04')
+d layout: 'ARQ-02'
+ImperiumDxfLayout ARQ-02: 92 entidades, 2 vp | DWG To PDF.pc3 | ISO_full_bleed_A2_(594.00_x_420.00_MM) | ctb monochrome.ctb | layout 1:1
+{(d layout: 'ARQ-02') ordem. (d layout: 'ARQ-02') impressora. (d layout: 'ARQ-02') papel. (d layout: 'ARQ-02') papelMm. (d layout: 'ARQ-02') ctb. (d layout: 'ARQ-02') tipoDeArea. (d layout: 'ARQ-02') escala. (d layout: 'ARQ-02') rotacaoDoPapel}
+#(2 'DWG To PDF.pc3' 'ISO_full_bleed_A2_(594.00_x_420.00_MM)' #(594.0 420.0) 'monochrome.ctb' 'layout' '1:1' 0)
+(d layout: 'ARQ-02') viewports size
+2
+(d layout: 'ARQ-02') escalasDasViewports
+#(0.05 0.2)
+(d layout: 'ARQ-02') plot: 40 senao: 0.0
+0.0
+d estilosDeTexto collect: [:e | e nome]
+an OrderedCollection('Standard' 'ARIAL')
+(d estiloDeTexto: 'arial') em: 3
+'arial.ttf'
+d estilosDeCota collect: [:e | e nome]
+an OrderedCollection('Standard' 'COTA50' 'COTA200')
+(d estiloDeCota: 'COTA50') em: 140
+2.5
+(d tabela: 'LTYPE') size
+4
+(d objetosDoTipo: 'DICTIONARY') size > 0
+true
+# 3. Entidade: códigos crus e dados comuns
+(d tipo: 'CIRCLE') first em: 40
+0.05
+(d tipo: 'CIRCLE') first em: 62 senao: 256
+256
+(d tipo: 'LWPOLYLINE') first todos: 42
+#()
+(d tipo: 'CIRCLE') first pontoCru: 10
+#(8.25 4.5 0.0)
+((d tipo: 'LWPOLYLINE') first pontosCrus: 10) size
+4
+(d tipo: 'LINE') first pares size
+12
+(d layout: 'ARQ-01') na: 'AcDbLayout' em: 71 senao: 0
+1
+((s tipo: 'DIMENSION') third xdata: 'ACAD') first: 2
+{1000 -> 'DSTYLE' . 1002 -> '{'}
+{(d handle: 'D3') tipo. (d handle: 'D3') handle. (d handle: 'D3') dono. (d handle: 'D3') camada. (d handle: 'D3') cor. (d handle: 'D3') corVerdadeira. (d handle: 'D3') tipoDeLinha. (d handle: 'D3') espessura. (d handle: 'D3') invisivel. (d handle: 'D3') proxy}
+#('DIMENSION' 'D3' '17' '0.20mm' 256 nil 'BYLAYER' -1 false false)
+(d tipo: 'LINE') first doc == d
+true
+# 3. Entidade: geometria
+(d tipo: 'LINE') first pontos
+#(#(3.55 7.47 0.0) #(4.25 7.47 0.0))
+(d tipo: 'LINE') first caixa
+#(3.55 7.47 4.25 7.47)
+(d tipo: 'LWPOLYLINE') first
+LWPOLYLINE 50 [0.10mm] 4 pontos (7,950; 3,600)
+{(s handle: 'D4') pontos. (s handle: 'D4') bulges. (s handle: 'D4') fechada. (s handle: 'D4') temArco}
+#(#(#(0.0 -50.0 -3.0) #(-4.0 -50.0 -3.0) #(-4.0 -53.0 -3.0) #(0.0 -53.0 -3.0)) #(-0.3 -0.0 1.0 -0.0) true true)
+(s handle: 'D4') trechos
+ImperiumDxfLista de 4 entidades: ELLIPSE 2, LINE 2
+(s tipo: 'LWPOLYLINE') collect: [:e | e larguraMaxima]
+an OrderedCollection(0.0 0.4 0.0)
+(s tipo: 'POLYLINE') collect: [:e | {e polilinha3d. e malha. e vertices size}]
+an OrderedCollection(#(true false 3) #(false false 3))
+(d tipo: 'CIRCLE') first centro
+#(8.25 4.5 0.0)
+(d tipo: 'CIRCLE') first raio
+0.05
+(d tipo: 'ARC') first
+ARC AD [0.10mm] (4,100; 1,650)
+{(d tipo: 'ARC') first anguloInicial. (d tipo: 'ARC') first anguloFinal}
+#(90.0 180.0)
+(d tipo: 'ELLIPSE') first eixoMaior
+#(0.0 0.2350000000000003 0.0)
+(d tipo: 'ELLIPSE') first razao
+0.723404255319148
+(d tipo: 'ARC') first eixos size
+5
+((d tipo: 'ARC') first achatada: 0.001) size
+33
+(d tipo: 'CIRCLE') first caminhos
+{ImperiumDxfCaminho 4 trechos, fechado}
+{((d tipo: 'CIRCLE') first caminhos first) fechado. ((d tipo: 'CIRCLE') first caminhos first) temCurva. ((d tipo: 'CIRCLE') first caminhos first) inicio. ((d tipo: 'CIRCLE') first caminhos first) fim. ((d tipo: 'CIRCLE') first caminhos first) passos size. ((d tipo: 'CIRCLE') first caminhos first) pontosDeControle size}
+#(true true #(8.3 4.5 0.0) #(8.3 4.5 0.0) 4 13)
+(((d tipo: 'CIRCLE') first caminhos first) invertido achata: 0.001) size
+25
+(d tipo: 'HATCH') first
+HATCH 43 [HACHURA]
+((d tipo: 'HATCH') first lacos first achata: 0.001) size
+19
+{(d tipo: 'HATCH') first padrao. (d tipo: 'HATCH') first solida. (d tipo: 'HATCH') first estiloDaHachura}
+#('SOLID' true 0)
+# 3. Entidade: textos e cotas
+(d tipo: 'TEXT') first
+TEXT 7E [0.20mm] 'J1' (1,608; 1,137)
+{(d tipo: 'TEXT') first texto. (d tipo: 'TEXT') first altura. (d tipo: 'TEXT') first rotacao. (d tipo: 'TEXT') first insercao. (d tipo: 'TEXT') first pontoDoTexto. (d tipo: 'TEXT') first alinhamento}
+#('J1' 0.125 0.0 #(1.607784788540246 1.1375 0.0) #(1.607784788540246 1.1375 0.0) #(0 0))
+(d tipo: 'TEXT') first cantosDoTexto
+#(#(1.607784788540246 1.1027967257844473 0.0) #(1.792215211459755 1.1027967257844473 0.0) #(1.792215211459755 1.2625 0.0) #(1.607784788540246 1.2625 0.0))
+(d tipo: 'TEXT') first fonte
+ImperiumDxfFonte C:\Windows\Fonts\arial.ttf
+(s handle: 'DF') texto
+'Primeira linha bem comprida que precisa quebrar Segunda cor Área = 12,5 m² Ø20 {chave} 100% \~fim .'
+(s handle: 'DF') textoComQuebras lines size
+2
+(s handle: 'E0') textoCru
+'Sem largura\Pduas'
+(s handle: 'E0') cantosDoMtext size
+4
+{(d handle: 'D3') medida. (d handle: 'D3') textoExibido. (d handle: 'D3') valorExibido. (d handle: 'D3') sobrescrita. (d handle: 'D3') medidaGravada. (d handle: 'D3') tipoDeCota. (d handle: 'D3') estiloDeCota nome}
+#(4.199999999999999 '4,20' '4,20' false -1.0 0 'COTA50')
+(d handle: 'D3') ajuste: 144 senao: 1.0
+1.0
+(d handle: 'D3') desenhoDaCota
+ImperiumDxfLista de 9 entidades: LINE 3, POINT 3, INSERT 2, MTEXT 1
+# 3. Entidade: INSERT e VIEWPORT
+(s handle: 'A3')
+INSERT A3 [PAREDE Ç] 'PEÇA' (0,000; 30,000)
+{(s handle: 'A3') nome. (s handle: 'A3') insercao. (s handle: 'A3') escalaXYZ. (s handle: 'A3') rotacao. (s handle: 'A3') copias}
+#('PEÇA' #(0.0 30.0 0.0) #(1.0 1.0 1.0) 0.0 1)
+(s handle: 'A3') matrizDoBloco
+ImperiumDxfMatriz x: #(1.0 0.0 0.0) y: #(-0.0 1.0 0.0) origem: #(-1.0 28.0 0.0)
+(s handle: 'A3') atributos collect: [:a | (a em: 2) -> a texto]
+an OrderedCollection('TAG1' -> 'valor 0 ção')
+(s handle: 'A3') atributo: 'TAG1'
+'valor 0 ção'
+(s handle: 'A3') explode
+ImperiumDxfLista de 11 entidades: ARC 1, CIRCLE 1, ELLIPSE 1, HATCH 1, LINE 1, LWPOLYLINE 1, MTEXT 1, POINT 1, SOLID 1, SPLINE 1, TEXT 1
+(s handle: 'A3') tipoCru
+'INSERT'
+(s handle: 'A3') filhos size
+1
+(s handle: 'A3') explodeTudo size
+11
+((s entidades explodidas) select: [:e | e tipo = 'ARC']) first
+ARC 91 [PAREDE Ç] (0,000; 29,000)
+s entidades explodidas last
+INSERT 176 [0] 'NAO_EXISTE' (0,000; 0,000)
+[:e | {e camada. e camadaEfetiva. e blocoRaiz. e handleRaiz. e pai handle}] value: ((s tipo: 'INSERT') first explodeTudo detect: [:e | e tipo = 'LINE'])
+#('0' 'PAREDE Ç' 'PEÇA' 'A3/PEÇA' 'A3')
+((s tipo: 'INSERT') select: [:e | e nome = 'CONJUNTO']) first explodeTudo last handleRaiz
+'B5/CONJUNTO/PEÇA'
+(d layout: 'ARQ-02') viewports first
+VIEWPORT CFA [VIEWPORTS] 4 pontos (42,015; 85,000)
+{(d layout: 'ARQ-02') viewports first centro. (d layout: 'ARQ-02') viewports first escalaDaVista. (d layout: 'ARQ-02') viewports first pontos size}
+#(#(156.1651659845384 218.0 0.0) 0.05 4)
+# 5. Números, textos e pontos
+ImperiumDxfCsv decimal: 1.2345 casas: 3
+'1.234'
+ImperiumDxfCsv arredonda: 2.675 casas: 2
+2.67
+ImperiumDxfCsv curto: 0.05
+'0.05'
+ImperiumDxfCsv campo: 1.5 casas: 3
+'1,500'
+ImperiumDxfTexto limpo: ' %%c10  a '
+'Ø10 a'
+ImperiumDxfTexto unicode: 'm\U+00B2'
+'m²'
+(ImperiumDxfFonte de: 'arial.ttf') largura: 'abc' altura: 1.0
+2.252387448840382
+ImperiumDxfTexto semAcento: 'Área'
+'AREA'
+ImperiumDxfTexto umaLinha: '  a   b '
+'a b'
+ImperiumDxfTexto simples: '%%c10'
+'Ø10'
+ImperiumDxfTexto mtext: '{\fArial;dois}\Num'
+'dois um'
+ImperiumDxfGeo distancia: #(0 0 0) ate: #(3 4 0)
+5
+ImperiumDxfGeo soma: #(1 2 0) com: #(3 4 0)
+#(4 6 0)
+ImperiumDxfGeo caixa: #(#(1 5 0) #(3 2 0))
+#(1 2 3 5)
+ImperiumDxfGeo uniao: #(0 0 1 1) com: #(2 -1 3 0)
+#(0 -1 3 1)
+ImperiumDxfGeo centro: #(0 0 4 2)
+#(2.0 1.0)
+ImperiumDxfGeo janela: '10,2,3,20'
+#(3.0 2.0 10.0 20.0)
+ImperiumDxfGeo ponto: #(5 5 0) dentroDe: (ImperiumDxfGeo janela: '10,2,3,20')
+true
+ImperiumOda protegido: 'C:\exemplo\acervo\x.dwg'
+true
+

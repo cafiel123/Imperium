@@ -1,0 +1,21 @@
+manutencao: diagnóstico de disco: peso de pasta, maiores arquivos e sobras do Temp; não apaga, não move e não marca nada.
+Entrada: ImperiumMapaDisco (peso de pasta); ImperiumTempParada (sobras do Temp).
+
+1. Espaço livre, sobras do Temp (só conta, nada sai) e peso de uma pasta, numa chamada
+> Imperium lote: {[Imperium ps: '[math]::Round((Get-PSDrive C).Free/1GB,1)']. [ImperiumTempParada new horas: 24; saem; yourself]. [(ImperiumMapaDisco em: 'G:\Meu Drive\Imperium\nucleo') deAcervo; varre; yourself]}
+= 1) 106,1 (GB livres)  2) ImperiumTempParada 293 pastas paradas, 4.91 GB  3) ImperiumMapaDisco G:\Meu Drive\Imperium\nucleo: 3,9 MB, 310 arquivos, 0 pastas negadas, …
+# contem: pastas paradas
+# contem: 0 pastas negadas
+2. As subpastas mais pesadas
+> ((ImperiumMapaDisco em: 'G:\Meu Drive\Imperium\nucleo') deAcervo; tabela: 1) texto: 5
+= 20 linhas x 4 colunas … pasta | tamanho | arquivos | última alteração … planilha | 763,1 KB | 54 | 27/12/2026 …
+# contem: última alteração
+3. Mapa de uma pasta em CSV, para abrir na planilha
+> | m | m := (ImperiumMapaDisco em: 'G:\Meu Drive\Imperium\nucleo') deAcervo; varre; yourself. m gravar: 'C:\x\saida\mapa.csv'. (ImperiumArquivo em: 'C:\x\saida\mapa.csv') existe
+= true
+# contem: true
+
+Mais leitura: maiorPasta, maiores: n; (ImperiumMapaDisco em: 'C:\') texto = disco, 5 níveis, sem entrar em junção.
+Cuidado: pasta grande prende o servidor: comece pela subpasta.
+Antigo: apagar sobras e marcar off-line ficam de fora (o Imperium só devolve o comando escrito).
+Mais: nucleo\manutencao\LEIA-ME.md

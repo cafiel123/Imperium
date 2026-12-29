@@ -1,0 +1,22 @@
+{
+ "fonte": "grade_31x21.csv",
+ "n_pontos": 651,
+ "n_triangulos": 1200,
+ "area_2d": 2400.0,
+ "perfil": {
+  "comprimento": 72.11102550927978,
+  "cota_min": 10.0,
+  "cota_max": 14.0,
+  "pontos_sem_cota": 0
+ },
+ "volume": {
+  "plano": 11.5,
+  "malha": 1.0,
+  "area_poligono": 2400.0,
+  "area_amostrada": 2400.0,
+  "area_sem_cota": 0.0,
+  "corte_m3": 1633.25,
+  "aterro_m3": 433.25,
+  "corte_empolado_m3": null
+ }
+}

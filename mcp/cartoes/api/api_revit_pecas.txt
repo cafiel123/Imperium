@@ -1,0 +1,16 @@
+# 1 biblioteca pecas (Imperium\engenharia\revit\lib\pecas.csx; gerado pelo mcp\gera_api_csharp.st, não editar)
+== piso em anel
+Floor UpAnel(string k, double[] fora, double[] dentro, double espCm, Level nv, double deslocCm = 0, string tipo = null) — piso com furo: contorno de fora e contorno de dentro (cm). Só troca se um dos contornos mudou. desloc = face de cima acima (+) ou abaixo (−) do nível
+== etiqueta por marca e por tipo
+bool MarcaTipo(FamilySymbol s, string marca) — marca de TIPO do símbolo, sem repetir: tira a mesma marca dos tipos que ninguém usa; se outro tipo em uso a tem, avisa em nota
+int PreparaEtiquetas() — SEM transação aberta. O template tem etiqueta de porta que mostra a marca da peça e de janela que mostra a do tipo: faz a que falta de cada uma, trocando a categoria da outra. Uma vez por modelo; devolve quantas fez
+== linhas de nível curtas
+int LinhasNivel(View v, double esqMm = 4, double dirMm = 24, bool guarda = false) — guarda = true: não mexe na linha que já é curta (até 60 mm além do desenho), para não desfazer um ajuste pedido num corte ou fachada, as linhas de nível só passam do desenho os mm de papel pedidos de cada lado; a cabeça (nome e cota) fica à direita
+== preenchimento do que é cortado
+void PreencheCorte(View v, int cinza = 200, string padrao = null, int linha = 5) — paredes, pisos, lajes, telhados e estrutura cortados na vista com preenchimento: cinza 0 (preto) a 255 (branco); padrao = regex de um padrão de hachura do modelo (null = sólido)
+== arrumação: folga entre etiquetas, números de cota e desenho (mm de papel, no plano da vista)
+List<_Ret> Ocupado(View v) — tudo o que ocupa lugar na vista: paredes, vãos, etiquetas, textos, números, linhas de cota e de chamada, linha de corte
+void AArrumar(View v) — marca a vista para ser arrumada no fecho do roteiro
+void ArrumaPendentes()
+int Arruma(View v, double folga = 0.8) — afasta etiquetas e números de cota do que encostam: só mexe no que está em choque e só se achar lugar melhor. Número que não cabe entre as linhas de chamada sai com guia. Devolve quantos moveu; o que continuar em choque vira nota
+List<string> Choques(View v, double folga = 0.2) — o que ainda se encosta na vista, em texto: "etiqueta P1 x linha de cota"; vazio = tudo com folga

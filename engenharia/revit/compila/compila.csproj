@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable><SatelliteResourceLanguages>en</SatelliteResourceLanguages></PropertyGroup>
+  <ItemGroup>
+    <!-- Roslyn que vem com o RevitBridge: a pasta dele sai da variavel de ambiente IMPERIUM_REVITBRIDGE -->
+    <Reference Include="$(IMPERIUM_REVITBRIDGE)\bin\v_det10\Microsoft.CodeAnalysis*.dll" />
+  </ItemGroup>
+</Project>

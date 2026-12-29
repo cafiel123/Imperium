@@ -1,0 +1,51 @@
+# Lista dos pacotes da imagem Imperium, na ordem de carga (um carrega.st por linha; # = comentário).
+# Lida por montagem\monta_imagem.ps1.
+
+# --- base
+nucleo\sistema\carrega.st
+nucleo\otimiza\carrega.st
+nucleo\linguagem\carrega.st
+nucleo\navegador\carrega.st
+mcp\carrega.st
+nucleo\programas\carrega.st
+nucleo\natural\carrega.st
+
+# --- base das famílias novas
+nucleo\caixa\carrega.st
+
+# --- desenho técnico (dxf e textos primeiro: outras famílias usam arquivos soltos delas)
+engenharia\cad\dxf\carrega.st
+engenharia\cad\textos\carrega.st
+engenharia\cad\accore\carrega.st
+engenharia\cad\pdf\carrega.st
+engenharia\cad\geo\carrega.st
+engenharia\cad\inventario\carrega.st
+engenharia\cad\compara\carrega.st
+engenharia\cad\quantifica\carrega.st
+engenharia\cad\desenho\carrega.st
+engenharia\cad\plota\carrega.st
+engenharia\cad\imagem\carrega.st
+engenharia\cad\com\carrega.st
+
+# --- núcleo (planilha antes de documento; cascata antes de correio)
+nucleo\pdf\carrega.st
+nucleo\planilha\carrega.st
+nucleo\documento\carrega.st
+nucleo\ambiente\carrega.st
+nucleo\fila\carrega.st
+nucleo\cascata\carrega.st
+nucleo\correio\carrega.st
+nucleo\manutencao\carrega.st
+
+# Revit: cliente ao vivo e projeto (usa ImperiumRevit, de programas, e a caixa); o Imperium-Revit-Mentira.st é só do teste
+engenharia\revit\carrega.st
+
+# a c3d usa a extensão da ImperiumCom que vem com a engenharia\cad\com
+engenharia\cad\c3d\carrega.st
+# Fica de fora: nucleo\ponte_banco\Imperium-PonteBanco-P3.st.
+
+# Imperium Helper: depois de todas as famílias, para dar descrição às classes que vieram sem e indexar todas
+nucleo\helper\carrega.st
+
+# sempre a última: índice da busca do imperium_ajuda, com todas as famílias já carregadas
+mcp\carrega_indice.st

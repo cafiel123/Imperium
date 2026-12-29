@@ -1,0 +1,38 @@
+sistema: arquivo, pasta, bash, PowerShell, HTTP e JSON como objetos; resposta curta, detalhe a pedido.
+Entrada: ImperiumPasta, ImperiumArquivo, ImperiumBash, ImperiumPowerShell, ImperiumHttp, ImperiumJson (criar com em:, new, get: ou ler:).
+
+1. Maiores, contagem e resumo de uma árvore
+> | p | p := ImperiumPasta em: 'G:\Meu Drive\Imperium\nucleo\pontes'. {(p todosOsArquivos: '*.st;*.md') maiores: 2. p contar: '*.st'. p resumoArvore}
+= {ImperiumLista de 2 itens: ImperiumArquivo Imperium-PonteProcesso.st (37,7 KB, …) | … . 2 . 'pontes: 4 arquivos …'}
+# contem: Imperium-PonteProcesso.st
+# contem: pontes: 
+2. Ler trecho de arquivo e achar texto com o número da linha
+> | a | a := ImperiumArquivo em: 'C:\x\saida\notas.csv'. a gravar: 'filial;tarefa
+> 01;croquis
+> 02;croquis
+> 03;planilha' substituindo: true. {a primeiras: 1. a linhasDe: 2 ate: 2. a contaLinhas. a procurar: 'croquis'}
+= {'filial;tarefa' . '01;croquis' . 4 . ImperiumLista de 2 itens: 2: 01;croquis | 3: 02;croquis}
+# contem: filial;tarefa
+# contem: ImperiumLista de 2 itens: 2: 01;croquis
+3. Em que arquivos da árvore aparece um texto
+> ((ImperiumPasta em: 'G:\Meu Drive\Imperium\nucleo\pontes') procurar: 'BatBadBut' em: '*.st;*.md') primeiras: 3
+= ImperiumLista de 3 itens: Imperium-PonteProcesso.st:651: … | teste_processo.st:116: … | LEIA-ME.md:28: …
+# contem: ImperiumLista de 3 itens
+# contem: Imperium-PonteProcesso.st:
+4. Comando com limite de tempo e saída grande cortada
+> | r | r := ImperiumBash new limite: 20; rodar: 'seq 1 300000'. {r ok. r codigo. r truncada. r ultimas: 1}
+= #(true 0 true '300000')
+# contem: #(true 0 true '300000')
+5. PowerShell que devolve JSON, só o campo pedido
+> (ImperiumPowerShell rodar: 'Get-ChildItem $env:windir -Filter *.exe | Select-Object Name,Length | ConvertTo-Json -Compress') json valores: 'Name'
+= ImperiumLista de 8 itens: bfsvc.exe | explorer.exe | HelpPane.exe | …
+# contem: explorer.exe
+6. JSON: caminho por pontos (índice desde 0), gravar e reler
+> | j a | j := ImperiumJson ler: '{"itens":[{"nome":"areia","q":2},{"nome":"brita","q":5}]}'. a := ImperiumArquivo em: 'C:\x\saida\j.json'. a gravar: (ImperiumJson escrever: j) substituindo: true. {j em: 'itens.1.nome'. j resumo. a json em: 'itens.0.q'}
+= #('brita' 'objeto (1 chave): itens: lista (2) de objeto (2 chaves: nome, q)' 2)
+# contem: #('brita' 'objeto (1 chave)
+
+Juntar: (ImperiumHttp get: 'https://…') contendo: 'x' | json | codigo; ImperiumHttp post: url json: d.
+Cuidado: gravar: não passa por cima (gravar:substituindo: true regrava). Comando: 30 s se não disser. at: conta de 1, em: 'a.0.b' de 0.
+Antigo: editar arquivo, gravar arquivo grande e comando avulso ficam com as ferramentas comuns. Não testado: proxy, rede, arquivo acima de 64 MB.
+Mais: nucleo\sistema\LEIA-ME.md

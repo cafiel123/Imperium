@@ -1,0 +1,6 @@
+# Carregadores da imagem agente_B (bancada do agente B): os mesmos do pacotes.txt da raiz + otimiza.
+nucleo\sistema\carrega.st
+nucleo\linguagem\carrega.st
+mcp\carrega.st
+nucleo\natural\carrega.st
+nucleo\otimiza\carrega.st

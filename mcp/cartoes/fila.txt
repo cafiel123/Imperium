@@ -1,0 +1,25 @@
+fila: fila de trabalho longo com estado em disco (FILA_ESTADO.json, o mesmo formato do fila.py): criar, ver onde está, pegar o próximo, marcar.
+Entrada: ImperiumFila (a pasta da fila); ImperiumFilaItem (um item).
+
+1. Fila nova: criar e já pegar o primeiro item
+> {ImperiumFila cria: 'C:\x\saida\blocos' titulo: 'Blocos do Projeto A' itens: #('A|Bloco A|refazer a prancha' 'B|Bloco B|refazer a prancha' 'C|Bloco C|refazer a prancha'). (ImperiumFila em: 'C:\x\saida\blocos') assume}
+= #('Fila criada: C:\x\saida\blocos\FILA_ESTADO.json (3 itens: A, B, C) …' 'A|Bloco A|refazer a prancha')
+# contem: 3 itens: A, B, C
+2. Ponto de controle: fechar um item, anotar a dúvida, pegar o próximo e ver a fila, numa chamada
+> | f | f := ImperiumFila em: 'C:\x\saida\blocos'. {((f item: 'A') saida: 'C:\x\FILA_ESTADO.json'; conferido: 'prancha igual ao modelo'; falta: 'nada') marca: 'feito'. f pergunta: 'B' texto: 'Qual carimbo?' adotado: 'o do Bloco A'. f assume. f resumo}
+= #('A: em_andamento -> feito … ' 'pergunta 1 anotada; segue com: o do Bloco A' 'B|Bloco B|refazer a prancha' '… pendente 1, em_andamento 1, feito 1 …')
+# contem: em_andamento -> feito
+# contem: pergunta 1 anotada
+3. Um item por dentro e o texto pronto para passar o item a um subagente
+> | f i | f := ImperiumFila em: 'C:\x\saida\blocos'. i := f item: 'A'. {i titulo. i status. (f itens: 'falhou') size. f prompt: 'C'}
+= #('Bloco A' 'feito' 0 'Você está rodando o item C da fila "Blocos do Projeto A" …')
+# contem: item C da fila
+4. Relato da manhã
+> (ImperiumFila em: 'C:\x\saida\blocos') relatorio
+= # Relato da fila: Blocos do Projeto A … ## Feito (1 de 3 itens; …) … ## Conferido … ## Você precisa resolver … (gravado em …\RELATO_MANHA.md)
+# contem: ## Feito (1 de 3 itens
+
+Outras: f falhou:, f adiciona: #('X|título|descrição'), f decide: 1 resposta: '…'; ImperiumFila cmd: aceita a linha do fila.py.
+Cuidado: status traz a fila inteira (fila grande passa do corte): use resumo. Caminho sempre completo. As receitas 2 a 4 usam a fila criada na 1.
+Antigo: gravar em fila de pasta sincronizada na nuvem não foi ensaiado (fila.py marcar).
+Mais: nucleo\fila\LEIA-ME.md

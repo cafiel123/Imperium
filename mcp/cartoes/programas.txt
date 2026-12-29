@@ -1,0 +1,29 @@
+programas: comanda Excel, Word, PowerPoint, Project e AutoCAD por COM, em instância própria e invisível; Python em processo à parte.
+Entrada: ImperiumPrograma abrir: 'Excel.Application'; ImperiumPython; ImperiumRevit; ImperiumCom (pontos, pids).
+
+1. Está instalado? Já está aberto? (não abre nada)
+> {(ImperiumPrograma registrado: 'AutoCAD.Application') at: 'registrado'. ImperiumCom pidsDe: 'naoexiste.exe'}
+= #(true #())   (lista de pids vazia = não está aberto; use 'acad.exe', 'EXCEL.EXE', 'WINPROJ.EXE')
+# contem: #(true #())
+2. Python: vários pedidos num processo só
+> ImperiumPython padrao emLote: [:p | p avaliar: '2**10'. p avaliar: 'sum(range(101))']
+= #(1024 5050)
+# contem: #(1024 5050)
+3. Consultar uma planilha por frase (.xlsx lido direto, sem Excel; .xls ou fórmula sem valor guardado: Excel próprio, só leitura, fecha sozinho)
+> ImperiumLinguagem rodar: 'da planilha "C:\x\itens.xlsx", onde valor > 10, ordenado por valor decrescente'
+= linha 1: 4 linhas x 3 colunas / item valor local / concreto 40.0 Bloco B / brita 25.0 Bloco C / …
+# programa: Excel
+4. Abrir, usar e sempre fechar (molde para qualquer programa)
+> | ac | ac := ImperiumPrograma abrir: 'AutoCAD.Application'. [ac ler: 'Version'] ensure: [ac fechar]
+= '25.0s'
+# programa: AutoCAD
+
+Dentro do molde, os membros do programa são mensagens (propriedade: sem argumento lê, com um argumento grava):
+Excel: ws := xl Workbooks Add Worksheets: 1. (ws Range: 'A1:B2') Value: #(#(1 2) #(3 4)). (ws Range: 'A1:B2') Value
+Word: doc := wd Documents Add. doc Content Text: 'Parágrafo'. doc Content Text
+AutoCAD: ms := ac Documents Add ModelSpace. ms AddLine: (ImperiumCom duplos: #(0 0 0)) with: (ImperiumCom duplos: #(300 400 0)). ms Count
+Argumento com nome: prj chamar: 'FileOpenEx' com: #() nomeados: (Dictionary new at: 'Name' put: caminho; at: 'ReadOnly' put: true; yourself)
+
+Cuidado: enquanto o programa trabalha, o servidor para para todos (o AutoCAD leva 15 a 24 s só para subir): trabalho longo em cópia da imagem, outra porta. PowerPoint, Project ou AutoCAD já abertos = recusa. Um agente por vez no COM.
+Antigo: ler, comparar ou gravar .xlsx sem abrir o Excel é a família planilha; .docx, documento; DWG, cad. Projeto em Civil 3D ou Revit com estrutura e instalações: método anterior, fora do Imperium. O Imperium não abre o Revit.
+Mais: nucleo\programas\LEIA-ME.md

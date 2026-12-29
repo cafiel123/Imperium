@@ -1,0 +1,40 @@
+otimiza: atalhos de uma mensagem (Imperium) e lote de várias expressões numa chamada só; resposta crua e cortada.
+Entrada: Imperium (lado da classe). Imperium ajuda = lista em 390 caracteres; Imperium ajuda: 'lote'|'pasta'|'sql'|'sh'|'json'|'arquivo'.
+
+1. Vários passos independentes numa chamada, com erro isolado
+> Imperium lote: {[Imperium conta: 'G:\Meu Drive\Imperium\nucleo\pontes' filtro: '*.st']. [Imperium valor: 'select typname from pg_catalog.pg_type where oid = 23']. [Imperium sh: 'echo oi']. [1/0]}
+= 1) 2   2) int4   3) oi   4) ERRO: ZeroDivide: ZeroDivide
+# contem: 2) int4
+# contem: 3) oi
+# contem: 4) ERRO: ZeroDivide
+2. Achar texto e ler o trecho em volta
+> Imperium grava: 'C:\x\saida\notas.csv' texto: 'filial;tarefa
+> 01;croquis
+> 02;croquis
+> 03;planilha'. Imperium lote: {[Imperium grep: 'croquis' em: 'C:\x\saida\' arquivos: '*.csv']. [Imperium ler: 'C:\x\saida\notas.csv' de: 1 ate: 2]} max: 1500
+= 1) 2 linhas em 1 arquivos: notas.csv: 2, 3   2) 1: filial;tarefa / 2: 01;croquis
+# contem: notas.csv: 2, 3
+# contem: 2) 1: filial;tarefa
+3. Listar, maiores e recentes de uma pasta
+> Imperium lote: {[Imperium lista: 'G:\Meu Drive\Imperium\nucleo\pontes' filtro: '*.st']. [Imperium maiores: 2 em: 'G:\Meu Drive\Imperium\nucleo\pontes']. [Imperium recentes: 1 em: 'G:\Meu Drive\Imperium\nucleo\pontes']}
+= 1) 2 arquivos, 52,9 KB …   2) 37,7 KB Imperium-PonteProcesso.st …   3) 27/12/2026 07:47 teste_processo.st
+# contem: 1) 2 arquivos
+# contem: KB Imperium-PonteProcesso.st
+4. SQL só leitura, resposta em tabela
+> Imperium sql: 'select oid, typname from pg_catalog.pg_type where oid in (23, 25) order by 1' limite: 5
+= oid  typname / 23  int4 / 25  text
+# contem: int4
+# contem: text
+5. Comando com saída longa: cabeça e cauda
+> Imperium sh: 'seq 1 5000'
+= 1 2 3 … 20 … (+4.970 linhas) … 4991 … 5000
+# contem: (+4.970 linhas)
+6. Um campo de um JSON do disco
+> Imperium grava: 'C:\x\saida\a.json' texto: '{"itens":[{"n":40},{"n":42}]}'. Imperium json: 'C:\x\saida\a.json' em: 'itens.1.n'
+= 42
+# contem: 42
+
+Juntar: qualquer expressão de outra família entra no lote: Imperium lote: {[(ImperiumPdf em: 'C:\x\relatorio.pdf') info]. [ImperiumPontePg default valor: '…']}.
+Cuidado: no lote cada resposta sai com até 400 caracteres; lote:max: aumenta. grava:texto: não passa por cima de arquivo que existe.
+Antigo: ler trecho que vai ser editado (Read e Edit), gravar arquivo grande, comando que roda uma vez, JSON ou texto em massa (Python é mais rápido).
+Mais: nucleo\otimiza\LEIA-ME.md

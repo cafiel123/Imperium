@@ -1,0 +1,42 @@
+linguagem: frase ou ficha em português que consulta banco, pasta, CSV e comando, e cruza um com o outro.
+Entrada: ImperiumLinguagem rodar: (texto curto), explicar: (mostra sem rodar), compilar: … executar (dá a tabela).
+Frase: fonte + cláusulas com vírgula: onde … e …, linhas contendo "x", conte por c, some c por d, ordenado por c, os N maiores por c, colunas a b, guarde como x.
+
+1. Banco: conta por grupo (o catálogo que todo PostgreSQL tem)
+> ImperiumLinguagem rodar: 'do banco, tabela pg_catalog.pg_type, onde oid < 30, conte por typlen, ordenado por typlen'
+= linha 1: 7 linhas x 2 colunas / typlen contagem / -1 3 / 1 2 / 2 1 / 4 5 …
+# contem: 7 linhas x 2 colunas
+2. Pasta: maiores arquivos, com subpastas
+> ImperiumLinguagem rodar: 'da pasta "G:\Meu Drive\Imperium\nucleo\pontes", arquivos *.st com subpastas, os 2 maiores, colunas nome tamanho'
+= linha 1: 2 linhas x 2 colunas / nome tamanho / Imperium-PonteProcesso.st 38615 / teste_processo.st 15514
+# contem: Imperium-PonteProcesso.st
+3. CSV: filtro e soma por grupo
+> (ImperiumArquivo em: 'C:\x\saida\notas.csv') gravar: 'filial;valor
+> 01;150
+> 01;50
+> 02;300' substituindo: true.
+> ImperiumLinguagem rodar: 'do arquivo "C:\x\saida\notas.csv", onde valor > 100, some valor por filial'
+= linha 1: 2 linhas x 2 colunas / filial soma / 01 150 / 02 300
+# contem: 300
+4. Cruzar uma lista em arquivo com o banco (roteiro de dois passos)
+> (ImperiumArquivo em: 'C:\x\saida\itens.txt') acrescentarLinha: 'int4'; acrescentarLinha: 'nao_tipo'.
+> ImperiumLinguagem rodar: 'do banco, tabela pg_catalog.pg_type, onde oid < 30, colunas typname, guarde como tipos
+> do arquivo "C:\x\saida\itens.txt", onde linha não está em tipos.typname'
+= numero linha / 2 nao_tipo   (o nome da lista que não é tipo do banco)
+# contem: nao_tipo
+5. Ver o SQL sem rodar
+> ImperiumLinguagem explicar: 'do banco, tabela pg_catalog.pg_type, onde oid < 30, colunas oid typname, os 3 maiores por oid'
+= select oid, typname from pg_catalog.pg_type where oid < $1 order by oid desc nulls last limit 3 … parâmetros: $1 = 30
+# contem: order by oid desc nulls last limit 3
+6. Ficha (linhas chave: valor), quando a frase fica comprida
+> ImperiumLinguagem rodar: 'fonte: banco pg_catalog.pg_type
+> onde: oid < 30
+> colunas: oid, typname, typlen
+> maiores: 2 por oid'
+= oid typname typlen / 29 cid 4 / 28 xid 4
+# contem: 29
+# contem: cid
+
+Cuidado: mostra até 10 linhas (mostre 30 aumenta). rode no bash "…" executa de verdade. CSV: a 1ª linha dá os nomes.
+Antigo: consulta simples ao banco sai mais curta em SQL (ImperiumPontePg); junção de tabelas e subconsulta livre só em SQL. A linguagem não grava.
+Mais: nucleo\linguagem\LEIA-ME.md

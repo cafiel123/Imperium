@@ -1,0 +1,27 @@
+ponte_banco: consulta a um PostgreSQL como objeto, só leitura, conexão já configurada (arquivo de IMPERIUM_PG_ENV).
+Entrada: ImperiumPontePg (use ImperiumPontePg default); a consulta devolve ImperiumPgResultado.
+
+1. Um valor só, com parâmetro
+> ImperiumPontePg default valor: 'select count(*) from pg_catalog.pg_type where oid < $1' args: {30}
+= 14
+# contem: 14
+2. Tabela curta
+> (ImperiumPontePg default query: 'select oid, typname, typlen from pg_catalog.pg_type where oid between $1 and $2 order by 1' args: {23. 26}) texto
+= 'oid  typname  typlen' e as linhas: 23 int4 4 | 24 regproc 4 | 25 text -1 | 26 oid 4
+# contem: regproc
+3. Colunas de uma tabela, antes de escrever o SQL
+> (ImperiumPontePg default query: 'select column_name, data_type from information_schema.columns where table_schema = $1 and table_name = $2 order by ordinal_position' args: #('pg_catalog' 'pg_type')) coluna: 'column_name'
+= #('oid' 'typname' 'typnamespace' 'typowner' 'typlen' 'typbyval' … )
+# contem: 'typname'
+4. Várias consultas na mesma fotografia do banco, numa chamada
+> | p r | p := ImperiumPontePg default. p abrirFotografia. [r := p query: 'select typname, typlen from pg_catalog.pg_type where oid < 30 and typlen > 0 order by 2 desc'. {r size. r soma: 'typlen'. r first. p valor: 'select count(*) from pg_catalog.pg_type where oid < 30'}] ensure: [p fecharFotografia]
+= {11 . 102 . an OrderedDictionary('typname'->'name' 'typlen'->64 ) . 14}
+# contem: 'typname'->'name'
+5. Sem o corte de 200 linhas
+> | r | r := ImperiumPontePg default query: 'select n from generate_series(1, 500) n' limite: nil. {r size. r total. r linha: 1}
+= #(500 500 #(1))
+# contem: #(500 500
+
+Cuidado: uma instrução por chamada e só SELECT, WITH, SHOW ou EXPLAIN; o resto é recusado. query: traz até 200 linhas (total diz quantas há). O banco é fonte derivada: número de documento se confere no documento de origem.
+Antigo: gravar e carregar o banco ficam de fora (as cargas têm rotina própria).
+Mais: nucleo\ponte_banco\LEIA-ME.md

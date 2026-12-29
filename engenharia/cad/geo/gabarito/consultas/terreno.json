@@ -1,0 +1,12 @@
+{
+ "fonte": "nuvem_1300.csv",
+ "n_pontos": 1300,
+ "n_triangulos": 2580,
+ "area_2d": 24894.968621824468,
+ "perfil": {
+  "comprimento": 52457.54264158652,
+  "cota_min": 8.777699736160548,
+  "cota_max": 19.766124631419377,
+  "pontos_sem_cota": 59
+ }
+}

@@ -1,0 +1,4 @@
+{"versao": 1, "frases": {
+ "quantos arquivos st existem na pasta #1": {"codigo": "('{{1}}' asDirectoryEntry files select: [:f | f extension asLowercase = 'st']) size", "parametrizado": true, "nparam": 1, "escrita": false, "origem": "IA claude haiku", "exemplo": "quantos arquivos st existem na pasta G:\\Meu Drive\\Imperium\\natural", "criada": "2026-12-25 11:44:27", "usos": 0},
+ "quantos arquivos st ha na pasta #1 #2": {"codigo": "| f |\nf := ('{{1}} {{2}}' asDirectoryEntry files) select: [:x | x extension asLowercase = 'st'].\nf size", "parametrizado": true, "nparam": 2, "escrita": false, "origem": "IA claude haiku", "exemplo": "quantos arquivos st há na pasta G:\\Meu Drive\\Imperium\\natural?", "criada": "2026-12-25 02:51:58", "usos": 0}
+}}

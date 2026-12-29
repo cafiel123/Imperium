@@ -1,0 +1,31 @@
+natural: frase livre em português vira código; leitura roda na hora, escrita e comando pedem confirmação.
+Entrada: ImperiumNatural diga: 'frase' (ou imperium.sh -diga 'frase'); confirma: 'c1', cancela: 'c1', pendentes, frases, ultimaFicha.
+
+1. Consulta que a linguagem já entende (sem IA)
+> ImperiumNatural diga: 'do banco, tabela pg_catalog.pg_type, onde oid = 23, colunas oid typname'
+= oid typname / 23 int4 [linguagem L 1 ms]
+# contem: int4
+# contem: linguagem L
+2. De onde saiu a resposta, tempo e código usado
+> ImperiumNatural diga: 'da pasta "G:\Meu Drive\Imperium\nucleo\pontes", arquivos *.st, conte'. ImperiumNatural ultimaFicha
+= frase: … / tipo: ok / origem: linguagem L / ms: 4 / chamadas a IA: 0 / codigo: (linguagem L) da pasta …
+# contem: origem: linguagem L
+# contem: chamadas a IA: 0
+3. Comando ou escrita: volta CONFIRMAR e só roda depois do sim
+> | r | r := ImperiumNatural respondeTexto: 'rode no bash "echo oi"'. {r. ImperiumNatural pendentes. ImperiumNatural cancela: ((r findTokens: ' :') at: 2)}
+= {'CONFIRMAR c1: ImperiumLinguagem rodar: … para executar: ImperiumNatural confirma: ''c1''' . 'c1: rode no bash …' . cancelado c1 [confirmacao]}
+# contem: CONFIRMAR c
+# contem: cancelado c
+4. O que já foi aprendido
+> ImperiumNatural frases
+= quantos arquivos st existem na pasta #1 -> ('{{1}}' asDirectoryEntry files select: …) size
+# contem: quantos arquivos st
+5. Frase nova, em texto livre
+> ImperiumNatural diga: 'quantos tipos do banco têm oid abaixo de 30?'
+= 14
+# programa: IA de fora (claude -p)
+
+Juntar: ordem de busca: memória de frases (2 ms), linguagem, IA de fora. Parâmetro muda e a frase aprendida serve de novo.
+Cuidado: frase nova sai para a IA de fora (1,2 a 7 s): caminho vai trocado por exemplo, mas nome de pessoa ou dado escrito na frase vai como está. Não ponha dado reservado. Caminho com espaço entre aspas. CONFIRMAR vale 15 min, uma vez.
+Antigo: quem já sabe o objeto escreve o código ou a frase da família linguagem: sai mais rápido e sem IA. Frase nova e única não compensa.
+Mais: nucleo\natural\LEIA-ME.md

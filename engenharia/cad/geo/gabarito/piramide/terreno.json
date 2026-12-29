@@ -1,0 +1,22 @@
+{
+ "fonte": "piramide_2400.csv",
+ "n_pontos": 5,
+ "n_triangulos": 4,
+ "area_2d": 720.0,
+ "perfil": {
+  "comprimento": 30.0,
+  "cota_min": 0.0,
+  "cota_max": 10.0,
+  "pontos_sem_cota": 0
+ },
+ "volume": {
+  "plano": 0.0,
+  "malha": 0.25,
+  "area_poligono": 720.0,
+  "area_amostrada": 720.0,
+  "area_sem_cota": 0.0,
+  "corte_m3": 2400.208333333333,
+  "aterro_m3": -0.0,
+  "corte_empolado_m3": null
+ }
+}

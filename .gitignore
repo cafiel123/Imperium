@@ -1,0 +1,15 @@
+# Gerados
+__pycache__/
+*.pyc
+~$*
+desktop.ini
+*.tmp
+.tmp.driveupload/
+.tmp.drivedownload/
+# Instalador do Cuis (30 MB; baixa-se de novo)
+montagem/instalador/*.zip
+# Segredos nunca entram (token e senha ficam em %LOCALAPPDATA%)
+*.env
+*.pgenv
+imp_token*.txt
+token_*.txt

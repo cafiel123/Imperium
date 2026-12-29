@@ -1,0 +1,29 @@
+correio: monta o e-mail como dado, com as recusas de sempre (corpo vazio, anexo que falta, mais de 20 MB); montar nunca envia.
+Entrada: ImperiumCorreio (mensagens prontas); ImperiumMensagemDeCorreio (uma mensagem); ImperiumOutlook (ponte com o Outlook já aberto).
+
+1. Relato em texto com anexo, conferido antes de sair (destinatário padrão: variável IMPERIUM_EMAIL)
+> | m | m := ImperiumCorreio relato: 'Relato do dia' texto: 'Prezado, segue o relato do dia.' anexos: #('C:\x\relatorio.pdf'). m confere. {m. m nomesDosAnexos. m tamanhoDosAnexos}
+= {ImperiumMensagemDeCorreio texto, 1 destinatário, assunto de 13, corpo de 31 caracteres, 1 anexo . #('relatorio.pdf') . 119819}
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# contem: relatorio.pdf
+2. Mensagem em HTML, como dado
+> | m | m := ImperiumMensagemDeCorreio para: 'a@b.c' assunto: 'Quadro' html: '<p>Segue o quadro.</p>'. {m. m formato}
+= {ImperiumMensagemDeCorreio html, 1 destinatário, assunto de 6, corpo de 22 caracteres, 0 anexos . #html}
+# contem: ImperiumMensagemDeCorreio html
+3. Mensagem qualquer: o que falta aparece antes, em uma linha
+> | m | m := ImperiumMensagemDeCorreio para: 'a@b.c' assunto: 'Ensaio' corpo: 'Texto'. m anexar: 'C:\x\falta.pdf'. [m confere. 'pode seguir'] on: ImperiumErro do: [:e | e messageText]
+= anexo não encontrado, nada enviado: C:\x\falta.pdf
+# contem: falta.pdf
+4. O Outlook está aberto? (não toca em nada)
+> ImperiumOutlook aberto
+= false
+# programa: Outlook
+5. Ler os rascunhos, com o Outlook já aberto
+> ImperiumOutlook com: [:o | o rascunhos]
+= ERRO: ImperiumErro: o Outlook está fechado; ele não é aberto daqui
+# programa: Outlook
+
+Ver a mensagem: m para, m assunto, m corpo, m comoDicionario (o printString não mostra endereço, assunto nem texto).
+Cuidado: a ponte ImperiumOutlook ainda não foi conferida com o Outlook aberto. Conteúdo de e-mail é reservado.
+Antigo: abrir o Outlook, forçar o Enviar/Receber e esperar a Caixa de Saída esvaziar ficam de fora; enviar e gravar rascunho só por ImperiumOutlook envia:confirmando: e rascunho:no:confirmando:.
+Mais: nucleo\correio\LEIA-ME.md

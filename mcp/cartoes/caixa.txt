@@ -1,0 +1,38 @@
+caixa: comando do cx.py numa linha, listagem, hash, inventário, publicar com conferência, número pt-BR e banco em texto.
+Entrada: ImperiumCaixa (linha do cx.py); ImperiumListagem (pasta); ImperiumHash; ImperiumInventario (o que mudou); ImperiumBr (número e data); ImperiumBanco (só leitura).
+
+1. Vários comandos do cx.py numa chamada só
+> Imperium lote: {[ImperiumCaixa cx: 'pdf-info "C:\x\relatorio.pdf"']. [ImperiumCaixa cx: 'pdf-texto "C:\x\relatorio.pdf" --paginas 1 --busca total']. [ImperiumCaixa cx: 'xl "C:\x\planilha.xlsx" --aba "Resumo" --celulas B2,C9']} max: 1500
+= 1) relatorio.pdf: 2 folhas …  2) fl. 1: … total …  3) Resumo!B2 = 0,8815   fórmula =B1/C9 …
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# arquivo: planilha.xlsx = C:\exemplo\planilha.xlsx
+# contem: relatorio.pdf
+2. Os arquivos mais novos de uma pasta, com as subpastas
+> (ImperiumListagem em: 'C:\x\') recursiva; filtro: '*.pdf'; recentes: 5; itens
+= ImperiumLista de 1 item: ImperiumItem relatorio.pdf (117,0 KB, 27/12/2026 20:08)
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# contem: relatorio.pdf
+3. Copiar para o destino com o SHA-256 conferido (destino que existe é recusado) e comparar dois arquivos
+> ImperiumCaminho garantePasta: 'C:\x\saida\pac'. {ImperiumCaixa publica: 'C:\x\relatorio.pdf' em: 'C:\x\saida\pac\copia.pdf'. ImperiumHash iguais: 'C:\x\relatorio.pdf' e: 'C:\x\saida\pac\copia.pdf'}
+= #('publicado: C:\x\saida\pac\copia.pdf · 0,1 MB · SHA-256 6d7db259f53f conferido' true)
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# contem: conferido
+# contem: true
+4. O que mudou numa pasta: retrato com SHA-256 antes, outro depois, e a comparação
+> | r | r := [:csv | (ImperiumInventario de: 'C:\x\saida\pac' em: csv) comHash; roda]. r value: 'C:\x\saida\antes.csv'. ImperiumCaixa publica: 'C:\x\relatorio.pdf' em: 'C:\x\saida\pac\copia2.pdf'. r value: 'C:\x\saida\depois.csv'. ImperiumInventario compara: 'C:\x\saida\antes.csv' com: 'C:\x\saida\depois.csv'
+= ImperiumComparacao incluídos: 1; excluídos: 0; alterados: 0; movidos/renomeados: 0; só a data mudou: 0
+# arquivo: relatorio.pdf = C:\exemplo\relatorio.pdf
+# contem: incluídos: 1; excluídos: 0
+5. Número brasileiro: ler, somar sem erro de centavo, escrever
+> {ImperiumBr reais: (ImperiumBr le: 'R$ 1.000.000,50') + (ImperiumBr le: '250.000,25'). ImperiumBr de: 0.881506 casas: 4. ImperiumBr mb: 1300000}
+= #('R$ 1.250.000,75' '0,8815' '1,2 MB')
+# contem: 1.250.000,75
+6. Consulta ao banco já em texto, com parâmetro
+> ImperiumBanco texto: 'select n, n * 2 as dobro from generate_series(1, %s) n' com: #(2)
+= n | dobro … 1 | 2 … (2 linha(s))
+# contem: (2 linha(s))
+
+Comandos: ImperiumCaixa ajuda lista todos (pdf-, xl-, doc-, img-folha, lista, tmp, publica).
+Cuidado: caminho sempre completo. xl-pdf e docx2pdf abrem o Excel e o Word.
+Antigo: gravar no banco e abrir arquivo na tela ficam de fora.
+Mais: nucleo\caixa\LEIA-ME.md

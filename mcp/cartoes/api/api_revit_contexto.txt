@@ -1,0 +1,19 @@
+# 2 biblioteca contexto (revit_bridge\Live.cs; gerado pelo mcp\gera_api_csharp.st, não editar)
+UIApplication uiapp
+UIDocument uidoc
+Document doc
+Autodesk.Revit.ApplicationServices.Application app
+JsonObject args
+Dictionary<string, object> S
+void Print(object o)
+double Cm(double ft)
+double Ft(double cm)
+XYZ P(double xcm, double ycm, double zcm = 0)
+Element E(long id)
+List<Element> Sel
+FilteredElementCollector Col()
+List<T> All<T>()
+void SetKey(Element e, string key)
+string KeyOf(Element e)
+Element ByKey(string key)
+Dictionary<string, Element> Keys(string prefix = "")

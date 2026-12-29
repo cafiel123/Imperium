@@ -1,0 +1,33 @@
+documento: lê, preenche e monta .docx direto do arquivo, sem abrir o Word; o Word só entra para gerar o PDF.
+Entrada: ImperiumDocx (ler); ImperiumDocxNovo (montar ou preencher um modelo); ImperiumDocPdf (PDF pelo Word).
+
+1. Raio-X, busca e texto
+> | d | d := ImperiumDocx em: 'C:\x\documento.docx'. {d. d procurar: 'cronograma'. d texto size}
+= {ImperiumDocx documento.docx: 137 parágrafos, 1 tabelas, 2 imagens . ImperiumLista de 3 itens: 12: O cronograma do Projeto A … | 15: … | 40: … . 44356}
+# arquivo: documento.docx = C:\exemplo\documento.docx
+# contem: ImperiumDocx documento.docx:
+2. Tabela do documento
+> | t | t := (ImperiumDocx em: 'C:\x\documento.docx') tabela: 1. {t. t texto: 3}
+= {Tabela 4 x 2 . '4 linhas x 2 colunas … Projeto: Projeto A | Data de início: …'}
+# arquivo: documento.docx = C:\exemplo\documento.docx
+# contem: Tabela
+3. Montar documento no papel timbrado, com campos para preencher depois
+> | d | d := ImperiumDocxNovo de: 'C:\x\timbre.docx'. d esvazia; limpaRodape; numeraNoAlto. (d par: '**OFÍCIO Nº {{numero}}**') semRecuo; antes: 12. d par: 'Encaminha-se o quadro abaixo, de {{data}}.'. d legenda: 'Quadro 1'; quadro: #('Item' 'Valor (R$)') linhas: #(('1.9' '10,00') ('Total' '10,00')) larguras: #(60 40) centro: #(2) total: true corpo: 9. d gravarEm: 'C:\x\saida\modelo.docx'
+= C:\x\saida\modelo.docx
+# arquivo: timbre.docx = C:\exemplo\timbre.docx
+# contem: modelo.docx
+4. Preencher o modelo, repetir a linha da tabela, trocar texto e conferir o resultado
+> | d x | d := ImperiumDocxNovo de: 'C:\x\saida\modelo.docx'. x := d preenche: {'numero'->'001/2026'. 'data'->'27/12/2026'}. d troca: 'abaixo' por: 'a seguir'. d tabela: 1 repete: 2 com: #(('1.9' '10,00') ('2.1' '20,50')). d gravarEm: 'C:\x\saida\oficio.docx'. {x. (ImperiumDocx em: 'C:\x\saida\oficio.docx') texto}
+= #('2 campo(s) preenchido(s)' 'OFÍCIO Nº 001/2026 … Item | Valor (R$) … 1.9 | 10,00 … 2.1 | 20,50 … Total | 10,00')
+# arquivo: timbre.docx = C:\exemplo\timbre.docx
+# contem: 001/2026
+# contem: 20,50
+5. PDF pelo Word, com campos e sumário atualizados
+> (ImperiumDocPdf de: 'C:\x\sumario.docx') atualizaCampos; marcadores; em: 'C:\x\saida'; roda
+= PDF gerado: C:\x\saida\sumario.pdf (11 páginas)
+# programa: Word
+
+Campos: preenche: reconhece {{nome}}, controle de conteúdo, campo de formulário, mala direta e indicador; ler a resposta (diz o que ficou sem valor). (ImperiumDocx em: modelo) campos lista os do modelo.
+Cuidado: troca:por: devolve quantas trocou (0 = não achou). Saída que existe é recusada. texto pula sumário, caixa de texto e rodapé: textoCompleto traz.
+Antigo: trocar foto que já está no modelo, comentário, controle de alterações, nota de rodapé e lista numerada (python-docx ou Word); .doc, .rtf e .odt só viram PDF.
+Mais: nucleo\documento\LEIA-ME.md

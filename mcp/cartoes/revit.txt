@@ -1,0 +1,36 @@
+revit: projeto simples de arquitetura no Revit 2025 aberto, em português, por especificação (JSON) ou por mensagens.
+Entrada: ImperiumRevitEspecificacao (projeto inteiro por JSON); ImperiumRevitProjeto (mensagens); ImperiumRevitVivo (C# livre, abrir e fechar o Revit).
+Metro no modelo; milímetro na folha. As mensagens só enfileiram; aplica: envia. Mesmo rótulo = altera no lugar.
+
+1. Abrir o Revit (repetir espera: enquanto disser 'ainda abrindo')
+> ImperiumRevitVivo abreRevit: 47105. ImperiumRevitVivo espera: 100
+= pronto quando deixa de dizer 'ainda abrindo'
+# programa: Revit
+2. Projeto inteiro por JSON (campos em ESPECIFICACAO_PROJETO.md)
+> ImperiumRevitProjeto monta: '{"arquivo": "C:\\x\\LOJA_R00.rvt", "obra": "LOJA", "autor": "RESPONSÁVEL",
+>  "paredes": [{"contorno": [7, 4]}, {"de": [5, 0], "ate": [5, 4]}],
+>  "portas": [{"marca": "P1", "em": [2.5, 0], "medida": [0.9, 2.1]}, {"marca": "P2", "em": [5, 1], "medida": [0.7, 2.1], "abre": "WC"}],
+>  "janelas": [{"marca": "J1", "em": [[1.2, 4], [3.6, 4]], "medida": [1.2, 1]}],
+>  "laje": {"beiral": 0.3}, "ambientes": [["LOJA", 2.4, 1.9], ["WC", 6, 1.6]]}'
+= C:\x\LOJA_R00.rvt em 25 s … avisos do Revit: 0 / áreas … / folha: …pdf / conferência: nada a acertar
+# programa: Revit
+3. Acertar por cima e entregar de novo (JSON mudado: e atualiza)
+> | e | e := ImperiumRevitEspecificacao de: 'C:\x\LOJA.json'. e valida. ImperiumRevitProjeto atual texto: 'n1' na: 'PLANTA BAIXA' em: 1@1 diz: 'PISO CERÂMICO' altura: 2. e entrega
+= o mesmo resumo da receita 2
+# programa: Revit
+4. Conferência automática da prancha, em vez de olhar imagem; vazia = nada a acertar
+> ImperiumRevitProjeto aberto confere
+= #('ARQ-01 | PLANTA | etiqueta J1 x ext/1 (8 x 2 mm) em 1,5; 0,1' 'ARQ-01 | carimbo | DATA vazio')
+# programa: Revit
+5. C# livre: consultar e ensaiar (desfeito)
+> {ImperiumRevitVivo consultar: 'Conta(BuiltInCategory.OST_Walls)'. ImperiumRevitVivo ensaiar: 'UpWall("m/1", P(0,0), P(500,0))'}
+= … | +3 ~1 -0 (Paredes +3 ~1) | 42 ms
+# programa: Revit
+6. Só por mensagens (o que a especificação não cobre)
+> | p | p := ImperiumRevitProjeto novo: 'C:\x\A.rvt'. p nivel: 'Térreo' cota: 0; nivel: 'Cobertura' cota: 2.7; paredes: 'ext' contorno: {0@0. 5@0. 5@3. 0@3} esp: 0.15; aplica: 'modelo'
+= ok: {"log":…,"notas":[]} | +n ~n -n | ms   (ler notas)
+# programa: Revit
+
+Cuidado: ajuste é `atualiza` ou `entrega`; `monta:` refaz tudo (40 s).
+Antigo: estrutura, instalações, terreno e vários pavimentos ficam fora; escada, telhado inclinado, forro e guarda-corpo não têm mensagem.
+Mais: engenharia\revit\LEIA-ME.md

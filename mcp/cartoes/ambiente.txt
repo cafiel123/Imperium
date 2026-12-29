@@ -1,0 +1,25 @@
+ambiente: memória e processador, processos, janelas abertas e tarefas do Agendador, só leitura.
+Entrada: ImperiumRam (memória e CPU); ImperiumProcessoVivo; ImperiumJanelaAberta; ImperiumAgendador.
+
+1. Posso abrir um programa pesado agora? E o que mais ocupa memória
+> {ImperiumRam status. ImperiumRam cabe: 72. ImperiumRam topo texto: 5}
+= #('RAM 60,5 % (9,5 de 15,7 GB) | teto 80 % | folga ate o teto 3,1 GB | CPU 72 % (maximo 80 %)' true '… Nome | Qtd | MB … svchost | 91 | 1553 …')
+# contem: teto 80 %
+2. Um processo pelo nome: pid, memória e linha de comando
+> | p | p := (ImperiumProcessoVivo comNome: 'explorer') first. {p nome. p linhaDeComando. p mb > 0}
+= #('explorer.exe' 'C:\Windows\Explorer.EXE' true)
+# contem: Explorer.EXE
+3. A janela abriu à vista?
+> {ImperiumJanelaAberta contendo: 'program manager'. ImperiumJanelaAberta confere: 'nome que não existe'}
+= {ImperiumLista de 1 item: explorer | na área atual: sim | minimizada: não | Program Manager . 'NENHUMA janela visível com …'}
+# contem: explorer | na área atual: sim
+# contem: NENHUMA janela visível
+4. Uma tarefa do Agendador
+> ImperiumAgendador tarefa: 'Minha tarefa'
+= Minha tarefa (pronta, seg-sex 07:00, próxima …)
+# programa: Agendador (a tarefa tem de existir)
+
+Mais leitura: ImperiumRam espera: 62 (espera até 90 s), ImperiumAgendador exporta: pasta (XML das tarefas), ImperiumAgendador diasUteis texto (o que mudaria).
+Cuidado: cabe: mede a CPU de novo; com a CPU perto de 80 % pode discordar do status. Tudo o que altera nasce em ensaio.
+Antigo: vigiar a memória continuamente e esperar memória antes de abrir o próprio Imperium ficam fora (o servidor\abre_imperium.ps1 já espera).
+Mais: nucleo\ambiente\LEIA-ME.md

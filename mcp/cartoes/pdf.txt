@@ -1,0 +1,44 @@
+pdf: qualquer PDF: informação, texto, busca, imagem de folha, comparação, montagem, compressão.
+Entrada: ImperiumPdf (um arquivo); ImperiumPdfBusca (vários); ImperiumPdfComparacao; ImperiumPdfMontagem; ImperiumPdfCompressao.
+Folhas: 3, '3-5,8', '10-', 'todas'. Saída que já existe é recusada; porCima: true troca.
+
+1. Informação, busca e texto
+> | p | p := ImperiumPdf em: 'C:\x\prancha.pdf'. {p info. p procurar: 'varanda'. (p texto: 1) size}
+= {'prancha.pdf: 4 folhas · 0,4 MB · 1ª folha 594×420 mm …' . ImperiumLista de 5 itens: fl. 1: …SUÍTE 15,44 m² … VARANDA 6,53 m²… . 2421}
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# arquivo: prancha_r1.pdf = C:\exemplo\prancha_r1.pdf
+# contem: 4 folhas
+# contem: ImperiumLista de 5 itens
+2. Imagem do carimbo para olhar (sem regiao: = folha inteira)
+> ((ImperiumPdf em: 'C:\x\prancha.pdf') imagens folhas: '1-2'; regiao: #carimbo; dpi: 120; em: 'C:\x\saida') collect: [:i | i arquivo]
+= ImperiumLista de 2 itens: C:\x\saida\prancha_p1_carimbo.png | C:\x\saida\prancha_p2_carimbo.png
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# contem: prancha_p2_carimbo.png
+3. Procurar em vários PDFs (lista ou pasta)
+> | b | b := ImperiumPdfBusca termos: #('garagem' 'varanda') em: #('C:\x\prancha.pdf' 'C:\x\prancha_r1.pdf'). b roda. {b. b achados texto: 3}
+= Busca ['garagem', 'varanda'] em 2 PDF(s): … tabela arquivo, página, páginas, termo, trecho, caminho completo
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# arquivo: prancha_r1.pdf = C:\exemplo\prancha_r1.pdf
+# contem: em 2 PDF(s)
+4. Enviado x assinado, ou duas revisões
+> | c | c := ImperiumPdfComparacao de: 'C:\x\prancha.pdf' com: 'C:\x\prancha_r1.pdf'. c saida: 'C:\x\saida\dif'; diffPdf: false; roda. {c veredito. c pares first folhas}
+= {'DIFERENTES (págs. 1, 2, 3, 4)' . {fl. 1: DIFERENTE . …}}   (só carimbo a mais: 'MESMO CONTEÚDO + ASSINATURA/CARIMBO ACRESCENTADO')
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# arquivo: prancha_r1.pdf = C:\exemplo\prancha_r1.pdf
+# contem: DIFERENTES (págs. 1, 2, 3, 4)
+5. Juntar folhas, conferindo o texto contra a origem
+> (ImperiumPdfMontagem em: 'C:\x\saida\junto.pdf') partes: #('C:\x\prancha.pdf:1-2' 'C:\x\prancha_r1.pdf:4'); base: 'C:\x\prancha.pdf' iguais: '1-2'; roda; texto
+= junto.pdf: 3 folhas, 0,3 MB / folhas 1-2 contra prancha.pdf: texto igual em todas
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# arquivo: prancha_r1.pdf = C:\exemplo\prancha_r1.pdf
+# contem: 3 folhas
+# contem: texto igual em todas
+6. Comprimir PDF de fotos (olhar depois uma folha de cada tipo)
+> (ImperiumPdfCompressao de: 'C:\x\prancha.pdf' em: 'C:\x\saida\leve.pdf') dpi: 110; qualidade: 75; roda; texto
+= 0.4 MB → 0.4 MB (3% menor), 110 dpi … conferido: 4 folhas; marcadores, rótulos, texto, imagens, fontes e links por folha iguais ao original
+# arquivo: prancha.pdf = C:\exemplo\prancha.pdf
+# contem: iguais ao original
+
+Cuidado: centenas de folhas pedem limite de tempo maior (imperium.sh -t 300). Diferença de prancha por tinta: ImperiumPdfConfere (cartão cad).
+Antigo: PDF com senha e assinar PDF ficam de fora.
+Mais: nucleo\pdf\LEIA-ME.md
