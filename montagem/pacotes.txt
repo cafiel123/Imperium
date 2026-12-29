@@ -9,6 +9,8 @@ nucleo\navegador\carrega.st
 mcp\carrega.st
 nucleo\programas\carrega.st
 nucleo\natural\carrega.st
+# pacotes externos do Cuis (Aconcagua, Chalten, Numerics, Mail...): baixe antes com nucleo\pacotes_externos\baixa_pacotes.sh
+nucleo\pacotes_externos\carrega.st
 
 # --- base das famílias novas
 nucleo\caixa\carrega.st

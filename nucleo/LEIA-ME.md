@@ -15,7 +15,7 @@ O que serve a qualquer assunto: arquivos, números, banco, PDF, planilha, progra
 | `pdf` | texto, busca, imagem, comparação, montagem, compressão e assinatura de PDF |
 | `planilha` | leitura fiel de `.xlsx`, comparação de revisões, gravação de arquivo novo |
 
-Outras famílias aqui: `documento`, `ambiente`, `correio`, `fila`, `cascata`, `manutencao` e `helper` (API e placar no `LEIA-ME.md` de cada uma).
+Outras famílias aqui: `documento`, `ambiente`, `correio`, `fila`, `cascata`, `manutencao`, `helper` e `pacotes_externos` (API e placar no `LEIA-ME.md` de cada uma).
 
 ## Usar
 `<raiz>` = pasta do Imperium. Uma chamada para carregar, a seguinte para usar:

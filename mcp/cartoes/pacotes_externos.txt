@@ -1,0 +1,39 @@
+pacotes_externos: medida com unidade, datas, prazos e dias úteis, matriz, refatoração por código e e-mail, pelos pacotes externos do Cuis.
+Entrada: ImperiumPacotesExternos (atalhos em português e quadro do que está carregado); por baixo: Aconcagua (BaseUnit), Chalten (FixedGregorianDate, TimeLineFilter), FloatMatrix, RenameInstanceVariable e as extras, ImapClient e SmtpClient.
+
+1. Prazo em meses de calendário, em dd/mm/aaaa
+> ImperiumPacotesExternos texto: (ImperiumPacotesExternos somaMeses: 13 a: '31/03/2024')
+= '30/04/2025'
+# contem: 30/04/2025
+2. Dias corridos entre duas datas
+> ImperiumPacotesExternos diasEntre: '31/03/2024' e: '30/04/2025'
+= 395
+# contem: 395
+3. Dias úteis num período (sábado, domingo e os feriados que se passam ficam de fora)
+> ImperiumPacotesExternos diasUteisEntre: '01/12/2026' e: '31/12/2026' feriados: #('25/12/2026')
+= 22
+# contem: 22
+4. O n-ésimo dia útil depois de uma data
+> ImperiumPacotesExternos texto: (ImperiumPacotesExternos somaDiasUteis: 5 a: '22/12/2026' feriados: #('25/12/2026'))
+= '30/12/2026'
+# contem: 30/12/2026
+5. Medida com unidade: somar e converter (m cm mm km kg g t h min un)
+> ImperiumPacotesExternos valorDe: (ImperiumPacotesExternos medida: 10 em: 'm') + (ImperiumPacotesExternos medida: 50 em: 'cm') em: 'cm'
+= 1050
+# contem: 1050
+6. Matriz: inversa e determinante
+> (FloatMatrix withRows: #(#(2 1) #(1 3))) determinant
+= 5.0
+# contem: 5.0
+7. Refatorações por código, sem janela, que estão na imagem
+> #(#RenameInstanceVariable #MoveMethod #MoveInstanceVariable #ExtractClass #ExtractToMethodObject #IntroduceNullObject) select: [:c | Smalltalk includesKey: c]
+= #(#RenameInstanceVariable #MoveMethod #MoveInstanceVariable #ExtractClass #ExtractToMethodObject #IntroduceNullObject)
+# contem: MoveMethod
+8. O que está carregado
+> ImperiumPacotesExternos quadro
+= uma linha por pacote: nome, versão (ou AUSENTE), para quê
+# contem: Chalten
+
+Cuidado: refatorar = (RenameInstanceVariable from: 'a' to: 'b' in: UmaClasse) apply. O Aconcagua soma unidades diferentes sem erro (2 m + 3 kg vira medida composta). FloatMatrix tem precisão simples: não serve para valor de medição. Data só em dd/mm/aaaa. Enviar e-mail só com ordem expressa. Sem uso no 7.8: ExtractParameterObject e o NaturalLanguageTranslator do Locales.
+Antigo: nada ficou de fora; os pacotes não substituem família nenhuma (datas e números da obra continuam na caixa e no cronograma).
+Mais: nucleo\pacotes_externos\LEIA-ME.md

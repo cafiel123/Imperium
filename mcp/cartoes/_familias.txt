@@ -22,3 +22,4 @@ linguagem | Imperium-Linguagem | nucleo\linguagem | roteiro frase tabela | rotei
 natural | Imperium-Natural | nucleo\natural | portugues frase livre | texto livre em português (ImperiumNatural)
 servidor | Imperium-Servidor | servidor | eval token porta | recebe o código por HTTP (ImperiumServidor)
 mcp | Imperium-Mcp, Imperium-Mcp-Teste | mcp | ferramenta stdio | esta ajuda e o protocolo MCP
+pacotes_externos | Imperium-PacotesExternos | nucleo\pacotes_externos | unidade medida metro data prazo dias uteis feriado matriz refatorar email imap smtp | unidades, datas, dias úteis, matriz, e-mail
