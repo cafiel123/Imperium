@@ -1,6 +1,6 @@
 "Confere, classe por classe, se a imagem tem o que os fontes declaram (o monta_imagem.ps1 roda na imagem montada, sem salvar).
  Uso: roda_cuis.ps1 -Script confere_imagem.st -Imagem <imagem> <raiz> <pacotes.txt> <resultado.txt>
- Lê os fontes do núcleo e os .st citados em cada carrega.st da lista, tira de cada um as classes (subclass: #Nome)
+ Lê os fontes do núcleo e os .st citados em cada carrega.st da lista (e da lista extra da variável IMPERIUM_PACOTES_EXTRA, como a montagem), tira de cada um as classes (subclass: #Nome)
  e os seletores dos métodos (formato de chunks) e grava uma linha por classe: 'ok Classe (n métodos, categoria)' ou
  'FALTA Classe (arquivo): ...' (classe ausente, métodos que não compilaram: o carregador que engole erro deixa o método de fora,
  ou superclasse diferente da declarada: classe carregada antes da mãe nasce abaixo de ProtoObject sem erro; conferência de 26/12/2026)
@@ -175,6 +175,20 @@ pacotes exists
 				ifTrue: [arquivos addAll: (fontesDe value: c)]
 				ifFalse: [faltas := faltas + 1. anota value: 'FALTA PACOTE ' , l]]]]
 	ifFalse: [faltas := faltas + 1. anota value: 'FALTA PACOTE lista ' , pacotes pathName].
+"Lista extra da variável IMPERIUM_PACOTES_EXTRA (a mesma que a montagem carrega depois do pacotes.txt), conferida do mesmo jeito."
+((((Smalltalk at: #ImperiumWin32) variavel: 'IMPERIUM_PACOTES_EXTRA') ifNil: ['']) findTokens: ';') do: [:x | | n e |
+	n := x withBlanksTrimmed.
+	n isEmpty ifFalse: [
+		e := ((n size > 1 and: [(n at: 2) = $:]) ifTrue: [n] ifFalse: [raiz , '\' , n]) asFileEntry.
+		e exists
+			ifTrue: [
+				(e fileContents lines collect: [:l | l withBlanksTrimmed]) do: [:l | | c |
+					(l notEmpty and: [l first ~= $#]) ifTrue: [
+						c := ((l size > 1 and: [(l at: 2) = $:]) ifTrue: [l] ifFalse: [raiz , '\' , l]) asFileEntry.
+						c exists
+							ifTrue: [arquivos addAll: (fontesDe value: c)]
+							ifFalse: [faltas := faltas + 1. anota value: 'FALTA PACOTE ' , l]]]]
+			ifFalse: [faltas := faltas + 1. anota value: 'FALTA PACOTE lista extra ' , n]]].
 vistos := Set new.
 arquivos do: [:a | (vistos includes: a pathName asLowercase) ifFalse: [vistos add: a pathName asLowercase. analisa value: a]].
 

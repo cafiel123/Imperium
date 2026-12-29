@@ -77,8 +77,8 @@ marc at: 'C' put: fixa , '\tabela.csv'.
 marc at: 'R' put: fixa , '\recentes2'.
 marc at: 'U' put: 'http://127.0.0.1:47411'.
 "{PG} e {CX}: scripts Python da forma anterior, na pasta da variável IMPERIUM_SCRIPTS (as tarefas que os usam falham sem eles)"
-marc at: 'PG' put: (posix value: (((Smalltalk at: #ImperiumWin32) variavel: 'IMPERIUM_SCRIPTS') ifNil: ['C:\scripts']) , '\pg.py').
-marc at: 'CX' put: (posix value: (((Smalltalk at: #ImperiumWin32) variavel: 'IMPERIUM_SCRIPTS') ifNil: ['C:\scripts']) , '\cx.py').
+marc at: 'PG' put: (posix value: (((Smalltalk at: #ImperiumWin32) arquivoDosScripts: 'pg.py') ifNil: ['C:\scripts\pg.py'])).
+marc at: 'CX' put: (posix value: (((Smalltalk at: #ImperiumWin32) arquivoDosScripts: 'cx.py') ifNil: ['C:\scripts\cx.py'])).
 #('P' 'BIG' 'MED' 'F' 'SMALL' 'J' 'C' 'R') do: [:k | marc at: k , 'b' put: (posix value: (marc at: k))].
 "os nomes com sufixo b vêm antes na troca, para {Pb} não virar {P}b"
 marc := (marc associations asArray sort: [:x :y | x key size >= y key size]) inject: OrderedDictionary new into: [:d :as | d at: as key put: as value. d].

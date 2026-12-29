@@ -28,7 +28,8 @@ Parte da imagem base limpa (`Cuis7.8.image`), carrega FFI, Network-Kernel, a pon
 listadas em `montagem\pacotes.txt`, confere classe por classe e só então troca a `Imperium.image` (a anterior fica como `Imperium_anterior.image`).
 Relato em `%LOCALAPPDATA%\imperium_trabalho\cuis_logs\Imperium__montagem.txt`. Saídas: 0 = montada; 1 = falhou; 4 = imagem aberta (feche com
 `servidor\fecha_imperium.ps1`); 5 = conflito entre pacotes (mesma classe ou método em dois arquivos); 6 = a conferência classe por classe não
-chegou ao fim ou acusou falta. Em 1, 5 e 6 a imagem final não é tocada. No fim, a montagem refaz a cópia local do cliente
+chegou ao fim ou acusou falta. Em 1, 5 e 6 a imagem final não é tocada. Com a variável `IMPERIUM_PACOTES_EXTRA`, a lista extra entra depois do
+`pacotes.txt`, com o mesmo tratamento. No fim, a montagem refaz a cópia local do cliente
 (`montagem\copia_local.ps1` → `%LOCALAPPDATA%\Programs\Imperium\`).
 
 ## Usar pela linha de comando
@@ -69,6 +70,8 @@ Cada família tem o seu `LEIA-ME.md` e um `carrega.st`; quase todas têm também
   estado do servidor (`cuis_servidores\`), logs (`cuis_logs\`) e pastas dos testes.
 
 ## Configuração (variáveis de ambiente, todas opcionais)
+O `servidor\abre_imperium.ps1` lê a variável de usuário do Windows de cada `IMPERIUM_*` que não esteja no processo (a gravada por `setx`
+vale sem reiniciar quem chama o servidor); a do processo vence.
 | Variável | Para quê |
 |---|---|
 | `CUIS_EVAL_PORT`, `CUIS_EVAL_IMAGE`, `CUIS_EVAL_TOKEN_FILE`, `CUIS_EVAL_TIMEOUT`, `CUIS_EVAL_MAX`, `CUIS_EVAL_OCIOSO`, `CUIS_EVAL_RAM_MAX`, `CUIS_EVAL_RAM_ESPERA` | clientes `imperium.sh` / `imperium.ps1` (porta, imagem, token, limites, memória) |
@@ -77,11 +80,22 @@ Cada família tem o seu `LEIA-ME.md` e um `carrega.st`; quase todas têm também
 | `IMPERIUM_EMAIL` | destinatário padrão das mensagens montadas pela família `correio` (vazia = sem padrão) |
 | `IMPERIUM_PROTEGIDOS` | pastas que o Imperium nunca grava, separadas por `;` |
 | `IMPERIUM_PG_USUARIO` | usuário de leitura esperado pelos testes do banco |
-| `IMPERIUM_SCRIPTS` | pasta de scripts externos opcionais (por exemplo, o RevitBridge em `revit_bridge\`) |
+| `IMPERIUM_SCRIPTS` | pasta (ou pastas, separadas por `;`) de scripts externos opcionais (`cx.py`, `pg.py`, `fila.py`, `fila_sequencial.ps1`, `limpa_temp.py`, `mapas\` da cascata, `revit_bridge\`): vale a primeira pasta que tem o arquivo |
+| `IMPERIUM_CASCATA_EXCLUIR` | pastas que a fonte de um mapa da cascata pula quando o mapa não diz `excluir` (separadas por `;`; padrão `SUPERADO`) |
+| `IMPERIUM_CASCATA_ESTADO` | pasta do estado e das rodadas da cascata (padrão `%LOCALAPPDATA%\imperium_trabalho\cascata`) |
 | `IMPERIUM_REVITBRIDGE` | pasta do RevitBridge (sem ela, `<IMPERIUM_SCRIPTS>\revit_bridge`; as duas vazias = sem ponte) |
 | `IMPERIUM_CAD_PY` | pasta da biblioteca Python de referência usada só pelos testes de `engenharia\cad` |
 | `IMPERIUM_CHROME_DADOS`, `IMPERIUM_CHROME_PERFIL` | pasta de dados e perfil do Chrome de automação (padrão `%LOCALAPPDATA%\Google\Chrome\User Data Imperium` e `Default`) |
+| `IMPERIUM_FILAS` | onde `ImperiumFila procura` sem pasta procura as filas (padrão `%LOCALAPPDATA%\imperium_trabalho`) |
+| `IMPERIUM_CAD_TRABALHO` | pasta de trabalho padrão das saídas da família `cad` (padrão `%LOCALAPPDATA%\imperium_trabalho\imperium_cad\saida`) |
+| `IMPERIUM_CONVERSAS` | pastas de conversa lidas pela família `manutencao` (separadas por `;`, nome de subpasta de `%USERPROFILE%\.claude\projects` ou caminho completo; padrão: todas) |
+| `IMPERIUM_PACOTES_EXTRA` | lista extra de carregadores (mesmo formato do `montagem\pacotes.txt`; um ou mais arquivos separados por `;`), montada e conferida depois do `pacotes.txt`: uma extensão local que não está no repositório |
+| `IMPERIUM_CARTOES_EXTRA` | pasta (ou pastas, separadas por `;`) de cartões extras do `imperium_ajuda`: `_familias.txt` próprio, opcional, e `<família>.txt`; família ou cartão de mesmo nome troca o do repositório |
 | `LIBPQ_DIR` | pasta da `libpq.dll` |
+
+Listas que uma extensão local completa sem mudar método: `ImperiumWin32 acrescenta: itens extras: #chave` (chaves e formato no comentário de
+`ImperiumWin32 class>>extras:`: sinônimos da ajuda e do Helper, portas do Helper, prefixos de cópia de agente e de mensagem de agente, temas da
+agilidade, famílias da linha de base do otimiza); a fala natural usa `ImperiumCatalogo registra:com:`.
 
 ## Testes
 - `servidor\teste_servidor.sh`: servidor e clientes, numa cópia (`Imperium_teste`, porta 47301).

@@ -1,7 +1,7 @@
 # Roda um script .st no Cuis sem janela nenhuma (area invisivel do Windows, oculto.ps1), pelo involucro executa_com_log.st (grava o erro e sempre sai).
 #   roda_cuis.ps1 -Script <alvo.st> [-Imagem <nome>] [-Recriar] [-Limite <s>] [-Fica] [argumentos do alvo...]
 # -Imagem  nome (sem pasta nem extensao) da imagem em CuisImage; padrao Imperium (a imagem final). Cada agente usa a sua.
-# -Recriar copia a imagem base limpa (Cuis7.8) por cima da imagem escolhida antes de rodar.
+# -Recriar copia a imagem base limpa (Cuis7.8) por cima da imagem escolhida antes de rodar (fora da raiz padrao, grava nela a ImperiumRaiz desta arvore).
 #          Na imagem Imperium so com -Forcar (quem monta a Imperium e o monta_imagem.ps1).
 # -Fica    nao espera o fim (script que deixa servidor no ar); devolve o pid.
 # Sem acento neste arquivo de proposito (PowerShell 5.1 le .ps1 sem BOM como ANSI).
@@ -29,6 +29,16 @@ if ($Recriar -and $Imagem -eq 'Imperium' -and -not $Forcar) {
 if ($Recriar -or -not (Test-Path $arqImagem)) {
     Copy-Item (Join-Path $img 'Cuis7.8.image') $arqImagem -Force
     Copy-Item (Join-Path $img 'Cuis7.8.changes') (Join-Path $img ($Imagem + '.changes')) -Force
+    # Imagem limpa de uma arvore fora da raiz padrao: grava nela a ImperiumRaiz desta arvore antes de rodar, porque os scripts
+    # e carregadores leem (Smalltalk at: #ImperiumRaiz ifAbsent: [raiz padrao]) e, sem isto, carregariam os fontes da raiz padrao.
+    $raiz = Split-Path $PSScriptRoot -Parent
+    if ($raiz -ne 'G:\Meu Drive\Imperium') {
+        . (Join-Path $PSScriptRoot 'oculto.ps1')
+        $prep = Join-Path $pastaLog ($Imagem + '__raiz.st')
+        [IO.File]::WriteAllText($prep, ("Smalltalk at: #ImperiumRaiz put: '" + $raiz.Replace("'", "''") + "'.`r`nSmalltalk snapshot: true andQuit: true embedded: false clearAllClassState: false`r`n"))
+        $pr = Start-Oculto -Programa $vm -Argumentos ((@('-headless', ('"{0}"' -f $arqImagem), '-s', ('"{0}"' -f $involucro), ('"{0}"' -f $prep), ('"{0}"' -f ($log + '.raiz'))) -join ' ')) -Pasta $base
+        if ($null -eq (Wait-Oculto $pr -Segundos 120)) { Stop-Process -Id $pr.Id -Force }
+    }
 }
 if (Test-Path $log) { Remove-Item $log -Force }
 $lista = @('-headless', ('"{0}"' -f $arqImagem), '-s', ('"{0}"' -f $involucro), ('"{0}"' -f (Resolve-Path $Script).Path), ('"{0}"' -f $log))

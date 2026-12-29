@@ -275,11 +275,8 @@ comando
 
 !ImperiumTempParada class methodsFor: 'comando'!
 limpaTemp
-	"<IMPERIUM_SCRIPTS>\limpa_temp.py; sem a variável, só o nome"
-	| d |
-	d := ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS'.
-	(d isNil or: [d withBlanksTrimmed isEmpty]) ifTrue: [^'limpa_temp.py'].
-	^ImperiumCaminho junta: d withBlanksTrimmed com: 'limpa_temp.py'! !
+	"o limpa_temp.py, na primeira pasta de IMPERIUM_SCRIPTS que o tem; sem a variável, só o nome"
+	^(ImperiumWin32 arquivoDosScripts: 'limpa_temp.py') ifNil: ['limpa_temp.py']! !
 
 !ImperiumTempParada methodsFor: 'printing'!
 printOn: aStream

@@ -273,11 +273,8 @@ scripts: lista
 
 !ImperiumFilaSequencial class methodsFor: 'consultar'!
 filaPs1
-	"o fila_sequencial.ps1 externo: <IMPERIUM_SCRIPTS>\fila_sequencial.ps1; sem a variável, só o nome"
-	| d |
-	d := ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS'.
-	(d isNil or: [d withBlanksTrimmed isEmpty]) ifTrue: [^'fila_sequencial.ps1'].
-	^ImperiumCaminho junta: d withBlanksTrimmed com: 'fila_sequencial.ps1'! !
+	"o fila_sequencial.ps1 externo, na primeira pasta de IMPERIUM_SCRIPTS que o tem; sem a variável, só o nome"
+	^(ImperiumWin32 arquivoDosScripts: 'fila_sequencial.ps1') ifNil: ['fila_sequencial.ps1']! !
 
 !ImperiumFilaSequencial methodsFor: 'ajustar'!
 initialize

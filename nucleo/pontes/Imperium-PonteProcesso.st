@@ -2,7 +2,7 @@
 
 Object subclass: #ImperiumWin32
 	instanceVariableNames: ''
-	classVariableNames: ''
+	classVariableNames: 'Extras'
 	poolDictionaries: ''
 	category: 'Imperium-PonteProcesso'!
 
@@ -207,6 +207,46 @@ variavel: nome
 	chave := nome asUppercase.
 	self ambienteAtual do: [:a | a key asUppercase = chave ifTrue: [^a value]].
 	^nil! !
+
+!ImperiumWin32 class methodsFor: 'extras'!
+extras: umaChave
+	"Itens que uma extensao local acrescentou a uma lista do nucleo (sinonimos, prefixos, regras...), na ordem em que entraram; vazio se nenhuma.
+	 Chaves usadas pelo nucleo: #ajudaSinonimos #helperPortas #helperSinonimos #naturalConhecidos #ramCopiasDeAgente #agilidadeTemas
+	 #conversasPrefixosDeAgente #otimizaFerramentas #otimizaPythonAntesDoSql #otimizaPythonDepoisDoHttp (formato de cada uma no metodo que a le)."
+	^((Extras ifNil: [Dictionary new]) at: umaChave ifAbsent: [#()]) asArray! !
+
+!ImperiumWin32 class methodsFor: 'extras'!
+acrescenta: itens extras: umaChave
+	"Acrescenta os itens (uma colecao) a lista umaChave, sem repetir o que ja esta; devolve a lista. Uso: o carregador de uma extensao local."
+	| l |
+	Extras ifNil: [Extras := Dictionary new].
+	l := Extras at: umaChave ifAbsentPut: [OrderedCollection new].
+	itens do: [:x | (l includes: x) ifFalse: [l add: x]].
+	^l asArray! !
+
+!ImperiumWin32 class methodsFor: 'extras'!
+esqueceExtras: umaChave
+	"Tira a lista umaChave (nil = todas)."
+	Extras ifNil: [^nil].
+	umaChave isNil ifTrue: [Extras := nil] ifFalse: [Extras removeKey: umaChave ifAbsent: [nil]]! !
+
+!ImperiumWin32 class methodsFor: 'consultas'!
+arquivoDosScripts: nome
+	"Caminho de um script ou pasta externa (cx.py, fila.py, mapas...) nas pastas da variavel IMPERIUM_SCRIPTS (uma ou mais, separadas por ;):
+	 a primeira pasta onde nome existe; se nao existe em nenhuma, a primeira pasta com o nome; nil sem a variavel."
+	| v ps |
+	v := self variavel: 'IMPERIUM_SCRIPTS'.
+	v isNil ifTrue: [^nil].
+	ps := ((v findTokens: ';') collect: [:p | | q |
+		q := p withBlanksTrimmed copyReplaceAll: '/' with: '\'.
+		[q size > 1 and: [q last = $\]] whileTrue: [q := q copyFrom: 1 to: q size - 1].
+		q]) reject: [:p | p isEmpty].
+	ps isEmpty ifTrue: [^nil].
+	ps do: [:p | | c |
+		c := p , '\' , nome.
+		([c asFileEntry exists] on: Error do: [:e | e return: false]) ifTrue: [^c].
+		([c asDirectoryEntry exists] on: Error do: [:e | e return: false]) ifTrue: [^c]].
+	^ps first , '\' , nome! !
 
 !ImperiumWin32 class methodsFor: 'texto'!
 codigosDe: umTexto

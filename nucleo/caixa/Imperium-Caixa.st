@@ -205,11 +205,8 @@ cxAbre: args
 
 !ImperiumCaixa class methodsFor: 'comandos'!
 caminhoDoCx
-	"O cx.py externo, para os comandos que nenhuma família assumiu: <IMPERIUM_SCRIPTS>\cx.py; sem a variável, só o nome"
-	| d |
-	d := ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS'.
-	(d isNil or: [d withBlanksTrimmed isEmpty]) ifTrue: [^'cx.py'].
-	^ImperiumCaminho junta: d withBlanksTrimmed com: 'cx.py'! !
+	"O cx.py externo, para os comandos que nenhuma família assumiu: na primeira pasta de IMPERIUM_SCRIPTS que o tem; sem a variável, só o nome"
+	^(ImperiumWin32 arquivoDosScripts: 'cx.py') ifNil: ['cx.py']! !
 
 !ImperiumCaixa class methodsFor: 'comandos'!
 cxAntigo: args

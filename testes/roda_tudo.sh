@@ -48,7 +48,8 @@ pula() {  # motivo para ficar de fora, ou vazio
 }
 
 abre
-LISTA=$(cd "$R" && find . \( -path ./desenvolvimento -o -path '*SUPERADO*' -o -path '*historico*' -o -path ./testes \) -prune -o -name 'teste*.st' -print | sort)
+# ./privado = extensão local (lista extra do IMPERIUM_PACOTES_EXTRA): os testes dela rodam por conta própria
+LISTA=$(cd "$R" && find . \( -path ./desenvolvimento -o -path '*SUPERADO*' -o -path '*historico*' -o -path ./testes -o -path ./privado \) -prune -o -name 'teste*.st' -print | sort)
 for rel in $LISTA; do
   [ -n "$FILTRO" ] && [[ "$rel" != *"$FILTRO"* ]] && continue
   f="$R/${rel#./}"; fw="$(cygpath -w "$f")"; nome="${rel#./}"; log="$W/logs/$(echo "$nome" | tr '/' '_').log"
@@ -70,7 +71,7 @@ fecha
 
 # Baterias de fora do laço
 rm -f "$LOCK"   # elas abrem as próprias imagens e não usam COM
-t0=$(date +%s); TESTE_IMAGEM=${IMG}S TESTE_PORTA=47336 bash "$R/servidor/teste_servidor.sh" > "$W/logs/servidor.log" 2>&1
+t0=$(date +%s); TESTE_ORIGEM=$BASE TESTE_IMAGEM=${IMG}S TESTE_PORTA=47336 bash "$R/servidor/teste_servidor.sh" > "$W/logs/servidor.log" 2>&1
 s=$(( $(date +%s) - t0 )); ok=$(grep -c '^ok' "$LA/imperium_trabalho/imperium_S/teste_servidor.txt" 2>/dev/null); fa=$(grep -c '^FALHOU' "$LA/imperium_trabalho/imperium_S/teste_servidor.txt" 2>/dev/null)
 printf 'servidor/teste_servidor.sh\tsh\tOK %s / FALHA %s\t%s\n' "$ok" "$fa" "$s" >> "$PLACAR"; echo "servidor: OK $ok / FALHA $fa"
 abre >/dev/null; t0=$(date +%s); bash "$R/mcp/testa_cartoes.sh" > "$W/logs/cartoes.log" 2>&1; s=$(( $(date +%s) - t0 ))

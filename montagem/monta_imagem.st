@@ -3,10 +3,12 @@
  1. Feature require: FFI e Network-Kernel.
  2. Núcleo (falha aqui derruba a montagem): ponte de processos, ponte do banco e servidor.
  3. Carregadores extras do pacotes.txt (um caminho de carrega.st por linha; relativo à raiz; # = comentário).
+    Depois deles, os da lista extra da variável de ambiente IMPERIUM_PACOTES_EXTRA (um ou mais arquivos no mesmo formato,
+    separados por ;, caminho relativo à raiz ou absoluto): uma extensão local que não faz parte do repositório.
     Cada um roda num processo próprio, com limite de tempo; erro, tempo esgotado ou arquivo ausente
     vão para o relato e a montagem segue. Menu, confirmação e pedido de texto viram erro (bloqueios do servidor).
  4. Salva a imagem e sai (a última instrução é o snapshot)."
-| args raiz relato anota pacotes limite linhas ok falhas ausentes servidor formatoDe roda inicio |
+| args raiz relato anota pacotes limite linhas ok falhas ausentes servidor formatoDe roda inicio extras linhasDe |
 args := Smalltalk startUpScriptArguments.
 raiz := args at: 1.
 Smalltalk at: #ImperiumRaiz put: raiz.
@@ -76,9 +78,19 @@ roda := [:arq | | res sem proc t0 antes depois texto categorias trocadas |
 	res , ' em ' , (Time millisecondClockValue - t0) printString , ' ms'].
 
 ok := 0. falhas := 0. ausentes := 0.
+linhasDe := [:lista | (lista fileContents lines collect: [:l | l withBlanksTrimmed]) reject: [:l | l isEmpty or: [l first = $#]]].
 linhas := pacotes exists
-	ifTrue: [(pacotes fileContents lines collect: [:l | l withBlanksTrimmed]) reject: [:l | l isEmpty or: [l first = $#]]]
+	ifTrue: [linhasDe value: pacotes]
 	ifFalse: [anota value: 'sem lista de carregadores (' , pacotes pathName , ')'. #()].
+"Lista extra (IMPERIUM_PACOTES_EXTRA): carregada depois do pacotes.txt, com o mesmo tratamento; lista ausente conta como ausente."
+extras := ((Smalltalk at: #ImperiumWin32) variavel: 'IMPERIUM_PACOTES_EXTRA') ifNil: [''].
+(extras findTokens: ';') do: [:x | | n e |
+	n := x withBlanksTrimmed.
+	n isEmpty ifFalse: [
+		e := ((n size > 1 and: [(n at: 2) = $:]) ifTrue: [n] ifFalse: [raiz , '\' , n]) asFileEntry.
+		e exists
+			ifTrue: [anota value: 'lista extra ' , e pathName. linhas := linhas asArray , (linhasDe value: e) asArray]
+			ifFalse: [ausentes := ausentes + 1. anota value: 'AUSENTE lista extra ' , n]]].
 linhas do: [:linha | | arq r |
 	arq := ((linha size > 1 and: [(linha at: 2) = $:]) ifTrue: [linha] ifFalse: [raiz , '\' , linha]) asFileEntry.
 	arq exists

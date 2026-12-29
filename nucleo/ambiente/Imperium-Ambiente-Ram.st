@@ -294,7 +294,7 @@ copiaDeAgente: linha
 	"imagem do Cuis com prefixo de agente: \<prefixo>...image, sem outra barra no meio"
 	| l |
 	l := linha asLowercase.
-	^#('cad_' 'inc_' 'agente_' 'teste_' 'imperium_valida' 'imperium_notas') anySatisfy: [:x | | i achou |
+	^(#('cad_' 'inc_' 'agente_' 'teste_' 'imperium_valida' 'imperium_notas') , (ImperiumWin32 extras: #ramCopiasDeAgente)) anySatisfy: [:x | | i achou |
 		i := 1. achou := false.
 		[achou not and: [(i := l indexOfSubCollection: '\' , x startingAt: i ifAbsent: [0]) > 0]] whileTrue: [ | f b |
 			i := i + 1.

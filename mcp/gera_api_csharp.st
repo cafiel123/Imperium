@@ -5,9 +5,9 @@
    bash 'G:/Meu Drive/Imperium/servidor/imperium.sh' -bruto -max 0 -f 'G:/Meu Drive/Imperium/mcp/gera_api_csharp.st'
  .csx novo numa dessas pastas entra sozinho; família nova com C# = uma linha juntaPasta.
  Arquivo .cs: só os membros públicos da classe Ctx (o que o RevitBridge dá pronto a todo script).
- O RevitBridge (Live.cs e a lib dele) é lido de %IMPERIUM_SCRIPTS%\revit_bridge; sem a variável, só entram as bibliotecas da engenharia\revit\lib."
+ O RevitBridge (Live.cs e a lib dele) é lido da pasta revit_bridge das pastas de IMPERIUM_SCRIPTS; sem a variável, só entram as bibliotecas da engenharia\revit\lib."
 | ponte lista juntaPasta saida lf relato relativo palavrasFora funcao limpa |
-ponte := (ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS') ifNotNil: [:s | s, '\revit_bridge\'].
+ponte := (ImperiumWin32 arquivoDosScripts: 'revit_bridge') ifNotNil: [:s | s, '\'].
 lista := OrderedCollection new.
 "{família. ordem na referência. nome. arquivo}: todo .csx da pasta da família e, depois, o que vem com a ponte"
 juntaPasta := [:familia :ordem :pasta |

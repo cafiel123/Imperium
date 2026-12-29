@@ -16,6 +16,8 @@
 # Grava o estado em %LOCALAPPDATA%\imperium_trabalho\cuis_servidores\<Imagem>.txt (pid, porta, inicio).
 # Saida: uma linha "pid <n> porta <p> ..."; codigo 0 = no ar; 1 = falhou; 3 = memoria alta, nao abriu (linha "ERRO: RAM em ...");
 #   4 = imagem aberta sem responder.
+# Variaveis IMPERIUM_*: a que nao esta no processo e lida da variavel de usuario do Windows antes de abrir a imagem
+#   (assim o servidor ve a configuracao gravada por setx sem reiniciar quem o chama). A do processo sempre vence.
 # Sem acento neste arquivo de proposito (PowerShell 5.1 le .ps1 sem BOM como ANSI).
 [CmdletBinding(PositionalBinding=$false)]
 param(
@@ -32,6 +34,12 @@ param(
     [string]$PgEnv = $(if ($env:IMPERIUM_PG_ENV) { $env:IMPERIUM_PG_ENV } else { Join-Path $env:LOCALAPPDATA 'imperium_trabalho\pg_leitura.env' })
 )
 $ErrorActionPreference = 'Stop'
+foreach ($nome in @([Environment]::GetEnvironmentVariables('User').Keys)) {
+    if ($nome -like 'IMPERIUM_*' -and -not [Environment]::GetEnvironmentVariable($nome, 'Process')) {
+        [Environment]::SetEnvironmentVariable($nome, [Environment]::GetEnvironmentVariable($nome, 'User'), 'Process')
+    }
+}
+if (-not $PSBoundParameters.ContainsKey('PgEnv') -and $env:IMPERIUM_PG_ENV) { $PgEnv = $env:IMPERIUM_PG_ENV }
 $relogio = [Diagnostics.Stopwatch]::StartNew()
 $base = Join-Path $env:LOCALAPPDATA 'Programs\Cuis'
 $pastaImg = Join-Path $base 'CuisImage'
@@ -134,7 +142,7 @@ try {
 
     $ram = Wait-Ram
     if ($null -ne $ram) {
-        "ERRO: RAM em $($ram.ToString('N1', [Globalization.CultureInfo]::GetCultureInfo('pt-BR'))) % (limite $RamMax %): a imagem $Imagem nao foi aberta depois da espera de $EsperaRam s; feche programas e tente de novo (ou ajuste CUIS_EVAL_RAM_MAX)"
+        "ERRO: RAM em $($ram.ToString('N1', [Globalization.CultureInfo]::GetCultureInfo('pt-BR'))) % (limite $RamMax %): a imagem $Imagem nao foi aberta depois de $EsperaRam s; feche programas (ou ajuste CUIS_EVAL_RAM_MAX) e tente de novo depois de outra espera"
         exit 3
     }
 

@@ -19,17 +19,22 @@ Cascata de revisão: o mapa (JSON) diz de que fontes depende cada documento, que
 O que mudou e o que regerar, em ordem: fontes (id -> dados) ordem regerar motivo: situacaoDe: texto resumo. Feito pela ImperiumCascata; não grava nada.!
 
 !ImperiumCascata class methodsFor: 'constantes'!
+excluirPadrao
+	"Pastas que a fonte do mapa pula quando o mapa não diz 'excluir': as da variável de ambiente IMPERIUM_CASCATA_EXCLUIR (separadas por ;); sem ela, só SUPERADO"
+	| v |
+	v := ImperiumWin32 variavel: 'IMPERIUM_CASCATA_EXCLUIR'.
+	(v isNil or: [(ImperiumEstado apara: v) isEmpty]) ifTrue: [^#('SUPERADO')].
+	^((v findTokens: ';') collect: [:x | ImperiumEstado apara: x]) asArray reject: [:x | x isEmpty]! !
+
+!ImperiumCascata class methodsFor: 'constantes'!
 pastaDosMapas
-	"Onde ficam os mapas por nome: <IMPERIUM_SCRIPTS>\mapas; sem a variável, %LOCALAPPDATA%\imperium_trabalho\cascata\mapas"
-	| d |
-	d := ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS'.
-	(d isNil or: [(ImperiumEstado apara: d) isEmpty]) ifTrue: [^self pastaDoEstado , '\mapas'].
-	^ImperiumCaminho junta: (ImperiumEstado apara: d) com: 'mapas'! !
+	"Onde ficam os mapas por nome: a pasta mapas na primeira pasta de IMPERIUM_SCRIPTS que a tem; sem a variável, %LOCALAPPDATA%\imperium_trabalho\cascata\mapas"
+	^(ImperiumWin32 arquivoDosScripts: 'mapas') ifNil: [self pastaDoEstado , '\mapas']! !
 
 !ImperiumCascata class methodsFor: 'constantes'!
 pastaDoEstado
-	"%LOCALAPPDATA%\imperium_trabalho\cascata"
-	^(ImperiumWin32 variavel: 'LOCALAPPDATA') , '\imperium_trabalho\cascata'! !
+	"IMPERIUM_CASCATA_ESTADO; sem ela, %LOCALAPPDATA%\imperium_trabalho\cascata"
+	^(ImperiumWin32 variavel: 'IMPERIUM_CASCATA_ESTADO') ifNil: [(ImperiumWin32 variavel: 'LOCALAPPDATA') , '\imperium_trabalho\cascata']! !
 
 !ImperiumCascata class methodsFor: 'constantes'!
 sufixo
@@ -294,7 +299,7 @@ achaFonte: f
 	padrao := self sv: (f at: 'caminho').
 	(ImperiumCuringa tem: padrao) ifFalse: [
 		^((ImperiumCaminho existe: padrao) and: [(ImperiumCaminho ehPasta: padrao) not]) ifTrue: [{padrao. nil}] ifFalse: [{nil. 'não existe: ' , padrao}]].
-	excl := (f at: 'excluir' ifAbsent: [#('SUPERADO')]) collect: [:e | ImperiumNome minusculas: e].
+	excl := (f at: 'excluir' ifAbsent: [self class excluirPadrao]) collect: [:e | ImperiumNome minusculas: e].
 	cands := (ImperiumCuringa caminhos: padrao) select: [:c | | pasta |
 		pasta := ImperiumNome minusculas: (ImperiumCaminho pastaDe: c).
 		(ImperiumCaminho ehPasta: c) not and: [((ImperiumCaminho nome: c) beginsWith: '~$') not and: [excl noneSatisfy: [:e | pasta includesSubString: e]]]].

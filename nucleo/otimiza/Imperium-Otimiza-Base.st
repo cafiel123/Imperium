@@ -231,6 +231,8 @@ familiaDe: nome entrada: entrada
 	n = 'Grep' ifTrue: [^'achar texto'].
 	n = 'Glob' ifTrue: [^'listar e achar arquivos'].
 	(#('Write' 'Edit' 'NotebookEdit' 'MultiEdit') includes: n) ifTrue: [^'gravar e editar'].
+	"extras de uma extensão local (ImperiumWin32 extras: #otimizaFerramentas): #('prefixo do nome' 'família'), na ordem"
+	(ImperiumWin32 extras: #otimizaFerramentas) do: [:par | (n beginsWith: par first) ifTrue: [^par last]].
 	(n beginsWith: 'mcp__playwright') | (n beginsWith: 'mcp__claude-in-chrome') ifTrue: [^'navegador'].
 	(#('WebFetch' 'WebSearch') includes: n) ifTrue: [^'HTTP'].
 	(n beginsWith: 'mcp__imperium') ifTrue: [^'Imperium'].
@@ -263,8 +265,11 @@ familiaPython: c
 	(tem value: #('win32com' 'dispatch' 'pythoncom' 'comtypes' 'msproject' 'revitbridge' 'accoreconsole' 'ezdxf')) ifTrue: [^'Python: programas (COM, CAD, Revit)'].
 	(tem value: #('openpyxl' 'xlsx' 'xlrd' 'pandas' 'cx.py xl')) ifTrue: [^'Python: planilha'].
 	(tem value: #('fitz' 'pymupdf' 'pdf' 'pdfplumber' 'docx' 'pptx' 'cx.py doc')) ifTrue: [^'Python: PDF e Word'].
+	"extras de uma extensão local: #(#('termo'...) 'família'), antes do SQL (#otimizaPythonAntesDoSql) e depois do HTTP (#otimizaPythonDepoisDoHttp)"
+	(ImperiumWin32 extras: #otimizaPythonAntesDoSql) do: [:par | (tem value: par first) ifTrue: [^par last]].
 	(tem value: #('pg.py' 'psycopg' 'select ')) ifTrue: [^'Python: SQL'].
 	(tem value: #('playwright' 'selenium' 'requests' 'urllib' 'http')) ifTrue: [^'Python: HTTP e navegador'].
+	(ImperiumWin32 extras: #otimizaPythonDepoisDoHttp) do: [:par | (tem value: par first) ifTrue: [^par last]].
 	(tem value: #('json')) ifTrue: [^'Python: JSON'].
 	(tem value: #('os.walk' 'glob' 'pathlib' 'os.listdir' 'shutil' 'hashlib' 'cx.py lista')) ifTrue: [^'Python: arquivos'].
 	(tem value: #('python -c' 'python -i -c' 'python -i -x utf8 -c' 'python - <<' 'python -i - <<' 'python -i -x utf8 - <<')) ifTrue: [^'Python: código na hora (outros)'].

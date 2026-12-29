@@ -13,7 +13,7 @@ checa := [:n :bl | | v |
 info := [:t | rel nextPutAll: '   ' , t; newLine].
 erroDe := [:bl | [bl value. 'sem erro'] on: Error do: [:e | e return: e messageText asString]].
 ram := [ | s |
-	s := (Smalltalk at: #ImperiumRam ifAbsent: [nil]) ifNil: ['LIVRE'] ifNotNil: [:r | r espera: 62 minutos: 10].
+	s := (Smalltalk at: #ImperiumRam ifAbsent: [nil]) ifNil: ['LIVRE'] ifNotNil: [:medidor | medidor espera: 62 minutos: 10].
 	(s beginsWith: 'LIVRE') ifFalse: [ImperiumErro signal: 'RAM não baixou']].
 py := [:args | | s | s := (ImperiumProcesso programa: 'python' argumentos: #('-B' '-X' 'utf8') , args) limite: 400; executa.
 	s ok ifFalse: [ImperiumErro signal: 'python: ' , (ImperiumTexto corta: s erro em: 300)]. s].

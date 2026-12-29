@@ -171,6 +171,8 @@ portaDoAssunto
 		#('programa' 'ImperiumPrograma') #('office' 'ImperiumPrograma') #('windows' 'ImperiumPrograma')
 		#('ajuda' 'ImperiumAjuda') #('revisao' 'ImperiumRevisoes'))
 		do: [:par | (Smalltalk includesKey: par last asSymbol) ifTrue: [d at: par first put: par last]].
+	"extras de uma extensão local (ImperiumWin32 extras: #helperPortas): #('termo' 'Classe'); trocam a porta do termo"
+	(ImperiumWin32 extras: #helperPortas) do: [:par | (Smalltalk includesKey: par last asSymbol) ifTrue: [d at: par first put: par last]].
 	^ d! !
 
 !ImperiumHelper class methodsFor: 'busca'!
@@ -210,6 +212,10 @@ sinonimos
 		#('chamada' #('lote'))  #('varias' #('lote'))  #('passos' #('lote' 'roteiro'))
 		#('falar' #('natural' 'diga' 'linguagem'))  #('conversar' #('natural' 'diga'))  #('texto' #('texto'))
 		#('ajuda' #('ajuda' 'helper'))) do: [:par | d at: par first put: par last].
+	"extras de uma extensão local (ImperiumWin32 extras: #helperSinonimos): #('termo' #('palavra'...)); somam aos que já há"
+	(ImperiumWin32 extras: #helperSinonimos) do: [:par | | ja |
+		ja := d at: par first ifAbsent: [#()].
+		d at: par first put: ja , (par last reject: [:x | ja includes: x])].
 	^ d! !
 
 

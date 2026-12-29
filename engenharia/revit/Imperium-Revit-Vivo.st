@@ -280,7 +280,7 @@ pastaDaPonte
 	| v |
 	v := (ImperiumWin32 variavel: 'IMPERIUM_REVITBRIDGE') ifNil: [''].
 	v := v withBlanksTrimmed copyReplaceAll: '/' with: '\'.
-	v isEmpty ifTrue: [(ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS') ifNotNil: [:s | s withBlanksTrimmed notEmpty ifTrue: [v := (s withBlanksTrimmed copyReplaceAll: '/' with: '\') , '\revit_bridge']]].
+	v isEmpty ifTrue: [(ImperiumWin32 arquivoDosScripts: 'revit_bridge') ifNotNil: [:s | v := s]].
 	(v notEmpty and: [v last ~= $\]) ifTrue: [v := v , '\'].
 	^v! !
 

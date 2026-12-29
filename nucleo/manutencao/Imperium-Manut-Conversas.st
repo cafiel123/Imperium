@@ -42,7 +42,14 @@ raizPadrao
 
 !ImperiumTranscricao class methodsFor: 'pastas'!
 pastasPadrao
-	"as pastas de projeto das conversas (subpastas de raizPadrao); vazia se a raiz não existe"
+	"as pastas de projeto das conversas: as da variável de ambiente IMPERIUM_CONVERSAS (separadas por ;, nome de subpasta de raizPadrao ou caminho completo; só as que existem); sem ela, todas as subpastas de raizPadrao (vazia se a raiz não existe)"
+	| v |
+	v := ImperiumWin32 variavel: 'IMPERIUM_CONVERSAS'.
+	(v notNil and: [v withBlanksTrimmed notEmpty]) ifTrue: [
+		^((v findTokens: ';') collect: [:n | | x |
+			x := n withBlanksTrimmed copyReplaceAll: '/' with: '\'.
+			(x size > 1 and: [(x at: 2) = $:]) ifTrue: [x] ifFalse: [self raizPadrao , '\' , x]]) asArray
+				select: [:p | p notEmpty and: [ImperiumCaminho ehPasta: p]]].
 	(ImperiumCaminho ehPasta: self raizPadrao) ifFalse: [^#()].
 	^(((ImperiumListagem filhosDe: self raizPadrao) ifNil: [#()]) select: [:i | i ehPasta]) collect: [:i | i caminho]! !
 
@@ -338,7 +345,7 @@ ehDeAgente: t
 	"texto que parece pedido de rotina, não de pessoa"
 	^#('Você é ' 'Voce e ' 'Rotina autom' 'Rodada autom' 'Passada diária'
 		'Enxugue o texto abaixo' 'Rode no PowerShell exatamente' 'SONDAGEM TÉCNICA' 'This session is being continued'
-		'Another Claude session' 'Base directory for this skill' '[Cross-session')
+		'Another Claude session' 'Base directory for this skill' '[Cross-session') , (ImperiumWin32 extras: #conversasPrefixosDeAgente)
 		anySatisfy: [:p | (ImperiumFormato corta: t em: p size) = p]! !
 
 !ImperiumMensagensDigitadas methodsFor: 'private'!
@@ -413,7 +420,8 @@ cortes: datas
 
 !ImperiumAgilidade class methodsFor: 'regras'!
 temas
-	"o primeiro que casar, no título e nas quatro primeiras mensagens"
+	"o primeiro que casar, no título e nas quatro primeiras mensagens. Uma extensão local troca a lista inteira por ImperiumWin32 extras: #agilidadeTemas (nome -> regex)."
+	(ImperiumWin32 extras: #agilidadeTemas) ifNotEmpty: [:l | ^l].
 	^{'Smalltalk / Imperium' -> 'glamorous|\bgt\b|smalltalk|pharo|cuis|imperium'.
 	'BIM / Revit' -> 'revit|\brvt\b|\bbim\b|eletroduto|unifilar|vdi'.
 	'CAD / desenho' -> '\bdwg\b|\bdxf\b|autocad|\bcad\b|civil ?3d|croqui|planta baixa|\bcorte\b|desenh'.

@@ -38,7 +38,10 @@ programa
 
 !ImperiumOda class methodsFor: 'caminhos'!
 pastaTrabalho
-	"pasta de trabalho padrão das saídas (CSV, JSON, conversões)"
+	"pasta de trabalho padrão das saídas (CSV, JSON, conversões): a variável de ambiente IMPERIUM_CAD_TRABALHO; sem ela, %LOCALAPPDATA%\imperium_trabalho\imperium_cad\saida"
+	| v |
+	v := ImperiumWin32 variavel: 'IMPERIUM_CAD_TRABALHO'.
+	(v notNil and: [v withBlanksTrimmed notEmpty]) ifTrue: [^v withBlanksTrimmed copyReplaceAll: '/' with: '\'].
 	^(ImperiumWin32 variavel: 'LOCALAPPDATA') , '\imperium_trabalho\imperium_cad\saida'! !
 
 !ImperiumOda class methodsFor: 'caminhos'!

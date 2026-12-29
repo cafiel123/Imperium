@@ -11,7 +11,7 @@ Object subclass: #ImperiumAjuda
 	category: 'Imperium-Mcp'!
 
 !ImperiumAjuda commentStamp: 'imperium 12/25/2026' prior: 0!
-Ajuda curta dos objetos do Imperium, sempre tirada da imagem (categorias Imperium-* e Imperium-*): lista de classes, mensagens de uma classe, fonte de um método e busca por palavra. O comentário e os seletores de cada classe são a documentação. O texto escrito à mão é só o dos cartões: uma página de receitas por família, em mcp\cartoes\<família>.txt, com a lista das famílias em _familias.txt; carregaCartoes: guarda tudo na imagem e a consulta não lê o Drive. A busca separa as palavras da pergunta, ignora acento e caixa, olha nomes e comentários de classe e de método e usa sinônimos (sinonimos). O índice fica na imagem e só relê a classe que mudou. A referência ('api <família>', 'api <Classe>') traz as mensagens públicas com os nomes dos argumentos e a primeira linha do comentário, em páginas; a das bibliotecas em C# ('api revit csharp') sai dos arquivos mcp\cartoes\api\api_<família>_<biblioteca>.txt, escritos pelo mcp\gera_api_csharp.st e guardados na imagem junto com os cartões.!
+Ajuda curta dos objetos do Imperium, sempre tirada da imagem (categorias Imperium-* e Imperium-*): lista de classes, mensagens de uma classe, fonte de um método e busca por palavra. O comentário e os seletores de cada classe são a documentação. O texto escrito à mão é só o dos cartões: uma página de receitas por família, em mcp\cartoes\<família>.txt, com a lista das famílias em _familias.txt (mais as pastas extras da variável IMPERIUM_CARTOES_EXTRA, para cartões que não são do repositório); carregaCartoes: guarda tudo na imagem e a consulta não lê o Drive. A busca separa as palavras da pergunta, ignora acento e caixa, olha nomes e comentários de classe e de método e usa sinônimos (sinonimos). O índice fica na imagem e só relê a classe que mudou. A referência ('api <família>', 'api <Classe>') traz as mensagens públicas com os nomes dos argumentos e a primeira linha do comentário, em páginas; a das bibliotecas em C# ('api revit csharp') sai dos arquivos mcp\cartoes\api\api_<família>_<biblioteca>.txt, escritos pelo mcp\gera_api_csharp.st e guardados na imagem junto com os cartões.!
 
 !ImperiumAjuda class methodsFor: 'consulta'!
 texto: assunto
@@ -510,6 +510,10 @@ sinonimos
 	  #('banco' 'postgres' 'sql') #('sql' 'banco') #('postgres' 'banco') #('conferir' 'confere') #('procurar' 'busca' 'procura')
 	  #('buscar' 'busca' 'procura') #('achar' 'acha' 'busca') #('disco' 'espaco') #('regex' 'padrao') #('assinar' 'assinatura') #('juntar' 'montagem') #('comprimir' 'compressao'))
 		do: [:l | d at: l first put: (l copyFrom: 2 to: l size)].
+	"extras de uma extensão local (ImperiumWin32 extras: #ajudaSinonimos): #('palavra' 'sinônimo'...); somam aos que já há"
+	((Smalltalk at: #ImperiumWin32 ifAbsent: [nil]) ifNil: [#()] ifNotNil: [:w | w extras: #ajudaSinonimos]) do: [:l | | ja |
+		ja := d at: l first ifAbsent: [#()].
+		d at: l first put: ja , ((l copyFrom: 2 to: l size) reject: [:x | ja includes: x])].
 	^d! !
 
 !ImperiumAjuda class methodsFor: 'índice'!
@@ -609,20 +613,44 @@ carregaCartoes
 
 !ImperiumAjuda class methodsFor: 'cartões'!
 carregaCartoes: pasta
-	"Lê _familias.txt e o <nome>.txt de cada família e guarda na imagem; devolve quantos cartões há. Repetir depois de mudar um arquivo."
+	"Lê _familias.txt e o <nome>.txt de cada família e guarda na imagem; devolve quantos cartões há. Repetir depois de mudar um arquivo.
+	 Depois da pasta, as pastas extras da variável IMPERIUM_CARTOES_EXTRA (cartoesExtras): cada uma com o seu _familias.txt (opcional)
+	 e os cartões; família de mesmo nome troca a linha e cartão de mesmo nome troca o cartão."
 	| fams cs |
 	fams := OrderedCollection new. cs := Dictionary new.
-	(self linhasDe: (pasta, '\_familias.txt') asFileEntry) do: [:l | | p |
-		(l isEmpty or: [l first = $#]) ifFalse: [
-			p := (l findBetweenSubStrs: '|') asArray collect: [:x | x withBlanksTrimmed].
-			p size = 5 ifFalse: [self error: '_familias.txt: a linha tem de ter 5 campos: ', l].
-			fams add: {p at: 1. ((p at: 2) findBetweenSubStrs: ', ') asArray collect: [:x | self semPrefixo: x]. p at: 3. p at: 4. p at: 5}]].
-	fams do: [:f | | e |
-		e := (pasta, '\', (f at: 1), '.txt') asFileEntry.
-		e exists ifTrue: [cs at: (f at: 1) put: (self juntar: (self linhasDe: e))]].
+	self leCartoes: pasta familias: fams cartoes: cs extra: false.
+	self cartoesExtras do: [:p | self leCartoes: p familias: fams cartoes: cs extra: true].
 	Familias := fams asArray. Cartoes := cs.
 	self carregaApiCsharp: pasta, '\api'.
 	^cs size! !
+
+!ImperiumAjuda class methodsFor: 'cartões'!
+cartoesExtras
+	"Pastas de cartões extras, da variável de ambiente IMPERIUM_CARTOES_EXTRA (uma ou mais, separadas por ;); só as que existem"
+	| v |
+	v := (Smalltalk at: #ImperiumWin32 ifAbsent: [nil]) ifNotNil: [:w | w variavel: 'IMPERIUM_CARTOES_EXTRA'].
+	v isNil ifTrue: [^#()].
+	^((v findTokens: ';') collect: [:p | | q |
+		q := p withBlanksTrimmed copyReplaceAll: '/' with: '\'.
+		(q size > 1 and: [q last = $\]) ifTrue: [q := q copyFrom: 1 to: q size - 1].
+		q]) asArray select: [:p | p notEmpty and: [p asDirectoryEntry exists]]! !
+
+!ImperiumAjuda class methodsFor: 'cartões'!
+leCartoes: pasta familias: fams cartoes: cs extra: ehExtra
+	"Junta em fams e cs as famílias e os cartões de uma pasta (o de mesmo nome troca o anterior). Na pasta principal o _familias.txt é obrigatório; na extra, opcional."
+	| lista |
+	lista := (pasta, '\_familias.txt') asFileEntry.
+	(ehExtra and: [lista exists not]) ifFalse: [
+		(self linhasDe: lista) do: [:l | | p f i |
+			(l isEmpty or: [l first = $#]) ifFalse: [
+				p := (l findBetweenSubStrs: '|') asArray collect: [:x | x withBlanksTrimmed].
+				p size = 5 ifFalse: [self error: '_familias.txt: a linha tem de ter 5 campos: ', l].
+				f := {p at: 1. ((p at: 2) findBetweenSubStrs: ', ') asArray collect: [:x | self semPrefixo: x]. p at: 3. p at: 4. p at: 5}.
+				i := fams findFirst: [:g | (g at: 1) = (f at: 1)].
+				i = 0 ifTrue: [fams add: f] ifFalse: [fams at: i put: f]]]].
+	fams do: [:f | | e |
+		e := (pasta, '\', (f at: 1), '.txt') asFileEntry.
+		e exists ifTrue: [cs at: (f at: 1) put: (self juntar: (self linhasDe: e))]]! !
 
 !ImperiumAjuda class methodsFor: 'cartões'!
 linhasDe: arquivo

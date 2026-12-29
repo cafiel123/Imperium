@@ -9,6 +9,8 @@ O cartão é uma página de receitas prontas. Quem lê copia a expressão, troca
 - `<nome>` = nome da pasta da família (`planilha`, `ponte_banco`). A família `cad` tem um cartão só para os 13 módulos.
 - A lista das famílias é o `_familias.txt`, na mesma pasta (nome, categorias, pasta, apelidos, frase até 45 caracteres). Família nova = uma linha nova.
 - Família sem cartão continua respondendo com a lista das classes. Não crie arquivo vazio.
+- Cartões que não fazem parte do repositório (extensão local): pasta própria indicada pela variável `IMPERIUM_CARTOES_EXTRA` (várias separadas por `;`),
+  com `_familias.txt` próprio (opcional; linha de família de mesmo nome troca a desta pasta) e `<família>.txt` (cartão de mesmo nome troca o desta pasta).
 
 ## Gabarito
 ```

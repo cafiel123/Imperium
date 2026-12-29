@@ -29,11 +29,8 @@ fechadas
 !ImperiumFila class methodsFor: 'constantes'!
 script
 	"O caminho que o FILA_ESTADO.md e o prompt mandam rodar: o fila.py, que serve com o Imperium no ar ou não.
-	 Pasta pela variável de ambiente IMPERIUM_SCRIPTS; vazia = só o nome (fila.py no PATH ou na pasta corrente)."
-	| d |
-	d := ImperiumWin32 variavel: 'IMPERIUM_SCRIPTS'.
-	(d isNil or: [(ImperiumEstado apara: d) isEmpty]) ifTrue: [^'fila.py'].
-	^ImperiumCaminho junta: (ImperiumEstado apara: d) com: 'fila.py'! !
+	 Pasta pela variável de ambiente IMPERIUM_SCRIPTS (a primeira das suas pastas que o tem); vazia = só o nome (fila.py no PATH ou na pasta corrente)."
+	^(ImperiumWin32 arquivoDosScripts: 'fila.py') ifNil: ['fila.py']! !
 
 !ImperiumFila class methodsFor: 'constantes'!
 regrasPadrao
@@ -86,7 +83,10 @@ procura
 
 !ImperiumFila class methodsFor: 'procurar'!
 raizPadrao
-	"Onde procurar filas quando não se diz a raiz: %LOCALAPPDATA%\imperium_trabalho"
+	"Onde procurar filas quando não se diz a raiz: a variável de ambiente IMPERIUM_FILAS; sem ela, %LOCALAPPDATA%\imperium_trabalho"
+	| v |
+	v := ImperiumWin32 variavel: 'IMPERIUM_FILAS'.
+	(v notNil and: [(ImperiumEstado apara: v) notEmpty]) ifTrue: [^(ImperiumEstado apara: v) copyReplaceAll: '/' with: '\'].
 	^(ImperiumWin32 variavel: 'LOCALAPPDATA') , '\imperium_trabalho'! !
 
 !ImperiumFila class methodsFor: 'procurar'!
